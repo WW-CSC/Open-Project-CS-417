@@ -41,12 +41,12 @@ public class Weapon : MonoBehaviour
         if (cooldown > 0f || projectilePrefab == null || muzzle == null) return;
         cooldown = fireInterval;
 
-        PlayerResources pr = PlayerResources.Instance;
-        if (pr != null && !pr.Spend(ammoResource, ammoPerShot))
-        {
-            ShowMessage(outOfAmmoMessage);
-            return;
-        }
+        //PlayerResources pr = PlayerResources.Instance;
+        //if (pr != null && !pr.Spend(ammoResource, ammoPerShot))
+        //{
+         //   ShowMessage(outOfAmmoMessage);
+       //     return;
+        //}
 
         Projectile p = Instantiate(projectilePrefab, muzzle.position, muzzle.rotation);
         p.damage = damage;

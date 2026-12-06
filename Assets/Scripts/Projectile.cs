@@ -9,8 +9,8 @@ public class Projectile : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        Animal animal = collision.collider.GetComponentInParent<Animal>();
-        if (animal != null) animal.TakeDamage(damage);
+        Mob mob = collision.collider.GetComponentInParent<Mob>();
+        if (mob != null) mob.TakeDamage(damage);
         Destroy(gameObject);
     }
 }

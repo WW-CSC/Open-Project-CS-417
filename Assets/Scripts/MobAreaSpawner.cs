@@ -8,6 +8,7 @@ public class MobAreaSpawner : MonoBehaviour
     [Header("Mob Settings")]
     public GameObject[] mobPrefabs;                      // Drag one or more mob prefabs here
     public Vector3 areaSize = new Vector3(10f, 0f, 10f); // Ground area where mobs will spawn
+    public string navMeshAreaName = "Village";
 
     public Transform playerTarget;
 
@@ -23,7 +24,8 @@ public class MobAreaSpawner : MonoBehaviour
 
     IEnumerator Start()
     {
-        if (spawnOnStart)
+
+	if (spawnOnStart)
         {
             SpawnWave();
         }
@@ -43,7 +45,8 @@ public class MobAreaSpawner : MonoBehaviour
         alive.RemoveAll(g => g == null);
 
         int batchCount = Random.Range(minBatchSize, maxBatchSize + 1);
-
+	int areaIndex = UnityEngine.AI.NavMesh.GetAreaFromName(navMeshAreaName);
+	int mask = areaIndex != -1 ? (1 << areaIndex) : UnityEngine.AI.NavMesh.AllAreas;
         for (int i = 0; i < batchCount; i++)
         {
             // Stop spawning if we hit the cap mid-wave
@@ -58,7 +61,9 @@ public class MobAreaSpawner : MonoBehaviour
             GameObject prefabToSpawn = mobPrefabs[Random.Range(0, mobPrefabs.Length)];
             Quaternion randomFacing = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
             GameObject spawnedMob = Instantiate(prefabToSpawn, pos, randomFacing);
-            spawnedMob.GetComponent<MonsterChase>().target = playerTarget;
+            spawnedMob.GetComponent<Mob>().target = playerTarget;
+	    UnityEngine.AI.NavMeshAgent agent = spawnedMob.GetComponent<UnityEngine.AI.NavMeshAgent>();
+	    agent.areaMask = mask;
             alive.Add(spawnedMob);
 
     }

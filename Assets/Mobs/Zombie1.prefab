@@ -1465,7 +1465,7 @@ GameObject:
   - component: {fileID: 4346756244847293286}
   - component: {fileID: 5774655519332616119}
   - component: {fileID: 6365647603173545195}
-  - component: {fileID: 8467627147770676095}
+  - component: {fileID: 2242015190915135938}
   m_Layer: 0
   m_Name: Zombie1
   m_TagString: Untagged
@@ -1547,7 +1547,7 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
---- !u!114 &8467627147770676095
+--- !u!114 &2242015190915135938
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1556,10 +1556,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 4198521642586621765}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b6461a3eb08617448e182041fdc2bcd, type: 3}
+  m_Script: {fileID: 11500000, guid: 9924aae014bac104085ee79eaefc5c7d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MonsterChase
-  player: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::Mob
+  maxHealth: 30
+  health: 0
+  speed: 1.5
+  damage: 5
+  attackInterval: 2
+  attackCooldown: 0
+  distanceToTarget: 0
+  target: {fileID: 0}
+  attackRange: 2
+  animator: {fileID: 0}
+  animationBlend: 4
 --- !u!1 &4215173674881319129
 GameObject:
   m_ObjectHideFlags: 0
