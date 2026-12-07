@@ -24,6 +24,7 @@ public class Weapon : MonoBehaviour
     public Projectile projectilePrefab;
     public Transform muzzle;
     public TMP_Text messageLabel;
+    private string thresholdId = "1";
 
     Collider[] myColliders;
 
@@ -49,6 +50,7 @@ public class Weapon : MonoBehaviour
 
     public void Fire()
     {
+        
         if (cooldown > 0f || projectilePrefab == null || muzzle == null) return;
         cooldown = fireInterval;
 
@@ -66,6 +68,8 @@ public class Weapon : MonoBehaviour
         foreach (Collider c in myColliders) Physics.IgnoreCollision(pc, c);
 
         p.GetComponent<Rigidbody>().AddForce(muzzle.forward * projectileSpeed, ForceMode.VelocityChange);
+        if(!string.IsNullOrEmpty(thresholdId))
+            ThresholdManager.Complete(thresholdId);
     }
 
     void ShowMessage(string msg)

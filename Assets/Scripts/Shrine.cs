@@ -49,6 +49,11 @@ public class Shrine : MonoBehaviour
         used = true;
         targetWeapon.Bless(extraDamage);
 
+        if (targetWeapon.TryGetComponent<Blessed>(out var glowController))
+        {
+            glowController.EnableGlow();
+        }
+
         if (blessedVfxOnWeapon != null)
             blessedVfxOnWeapon.SetActive(true);
 

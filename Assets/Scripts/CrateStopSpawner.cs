@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class CrateStopSpawner : MonoBehaviour
 {
+    public string completionId = "Level1";
     public MobAreaSpawner spawnerToStop;
     [Tooltip("Optional: Any extra pre-placed mobs in the scene to kill when the crate opens.")]
     public Mob[] extraMobsToKill;
@@ -33,6 +34,7 @@ public class CrateStopSpawner : MonoBehaviour
                 }
             }
         }
+        CompleteLevels.MarkComplete(completionId);
     }
 
     private void OnTriggerEnter(Collider other)

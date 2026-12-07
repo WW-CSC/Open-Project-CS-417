@@ -5,6 +5,7 @@ using UnityEngine.AI;
 
 public class Graveyard : MonoBehaviour
 {
+    public string completionId = "Level2";
     public GateWalkthroughTrigger trigger;
     public GateOpen gate;
     public GameObject miniBossPrefab;
@@ -53,6 +54,7 @@ public class Graveyard : MonoBehaviour
         if(levelCompleted != false)
         {
             gate.CompleteLevelAndUnlock();
+            CompleteLevels.MarkComplete(completionId);
         }
     }
 

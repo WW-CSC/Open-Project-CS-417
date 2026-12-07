@@ -205,15 +205,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95cc5a28530fae841ade0ffc0f1dc26c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Weapon
-  damage: 10
+  damage: 1
   projectileSpeed: 40
   fireInterval: 1
   cooldown: 0
+  isBlessed: 0
+  bonusDamage: 0
   ammoResource: Bullets
   ammoPerShot: 1
-  outOfAmmoMessage: 'Out of Bullets!
-
-    Trade at Wyatt''s forge for more.'
   projectilePrefab: {fileID: 4127930680412047815, guid: a6f4f863747c1574292124d12716f8d7, type: 3}
   muzzle: {fileID: 7401539709387765834}
   messageLabel: {fileID: 0}
