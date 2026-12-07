@@ -80,7 +80,7 @@ public class RangedBoss: Mob
     {
         if (distance <= idealMaxDistance + 1f && Time.time >= nextAttackTime)
         {
-            nextAttackTime = Time.time + attackCooldown;
+            nextAttackTime = Time.time + attackInterval;
             ShootProjectile();
         }
     }

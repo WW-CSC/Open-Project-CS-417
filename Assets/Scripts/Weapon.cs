@@ -11,6 +11,9 @@ public class Weapon : MonoBehaviour
     public float projectileSpeed = 25f;
     public float fireInterval = 0.5f;
     public float cooldown;
+    [Header("Blessing")]
+    public bool isBlessed = false;
+    public float bonusDamage = 0f;
 
     [Header("Ammo")]
     public string ammoResource = "Bullets";
@@ -34,6 +37,14 @@ public class Weapon : MonoBehaviour
     void Update()
     {
         if (cooldown > 0f) cooldown -= Time.deltaTime;
+    }
+
+    public void Bless(float extraDamage)
+    {
+        if (isBlessed) return;
+
+        isBlessed = true;
+        bonusDamage = extraDamage;
     }
 
     public void Fire()

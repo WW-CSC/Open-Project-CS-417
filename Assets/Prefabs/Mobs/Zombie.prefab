@@ -2885,7 +2885,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mob
   maxHealth: 30
   health: 0
-  speed: 0
+  speed: 3
   damage: 5
   attackInterval: 2
   attackCooldown: 0

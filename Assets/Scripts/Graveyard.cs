@@ -96,11 +96,31 @@ public class Graveyard : MonoBehaviour
                 0f,
                 Random.Range(-areaSize.z / 2f, areaSize.z / 2f));
 
+            Vector3 spawnPos = pos;
+            if (NavMesh.SamplePosition(pos, out NavMeshHit hit, 5f, mask))
+            {
+                spawnPos = hit.position;
+            }
+
             GameObject prefabToSpawn = mobPrefabs[Random.Range(0, mobPrefabs.Length)];
-            GameObject spawnedMob = Instantiate(prefabToSpawn, pos, transform.rotation);
-            spawnedMob.GetComponent<Mob>().target = playerTarget;
-            UnityEngine.AI.NavMeshAgent agent = spawnedMob.GetComponent<UnityEngine.AI.NavMeshAgent>();
-            agent.areaMask = mask;
+            GameObject spawnedMob = Instantiate(prefabToSpawn, spawnPos, transform.rotation);
+
+            if (spawnedMob.TryGetComponent<Mob>(out Mob mob))
+            {
+                mob.target = playerTarget;
+            }
+
+            if (spawnedMob.TryGetComponent<NavMeshAgent>(out NavMeshAgent agent))
+            {
+                // 2. Disable before changing areaMask so Unity resets its NavMesh attachment
+                agent.enabled = false;
+                agent.areaMask = mask;
+                agent.enabled = true;
+
+                // 3. Snap the agent cleanly onto the Graveyard NavMesh
+                agent.Warp(spawnPos);
+            }
+
             alive.Add(spawnedMob);
 
         }

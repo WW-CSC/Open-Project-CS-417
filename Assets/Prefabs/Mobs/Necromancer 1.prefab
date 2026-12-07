@@ -1704,7 +1704,6 @@ GameObject:
   m_Component:
   - component: {fileID: 7260267885348477667}
   - component: {fileID: 1769636014116489048}
-  - component: {fileID: 6500944790675074864}
   - component: {fileID: 1758102692976066886}
   - component: {fileID: 8708718650991755772}
   - component: {fileID: 4214087065052975462}
@@ -1759,29 +1758,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &6500944790675074864
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 669113501039889561}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9924aae014bac104085ee79eaefc5c7d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Mob
-  maxHealth: 100
-  health: 100
-  speed: 2
-  damage: 10
-  attackInterval: 2
-  attackCooldown: 4
-  distanceToTarget: 0
-  target: {fileID: 0}
-  attackRange: 2
-  animator: {fileID: 0}
-  animationBlend: 4
 --- !u!195 &1758102692976066886
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -10,7 +10,7 @@ public class MobProjectile : MonoBehaviour
     void OnCollisionEnter(Collision collision)
     {
         if (collision.collider.GetComponentInParent<Mob>() != null) return;
-
+        if (collision.collider.GetComponentInParent<MobProjectile>() != null) return;
         Player player = collision.collider.GetComponentInParent<Player>();
         if (player != null)
         {

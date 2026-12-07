@@ -20,6 +20,7 @@ public class ConsicrationObject : MonoBehaviour
     public UnityEvent onWellActivated;
     public UnityEvent onWellDepleted;
     public UnityEvent onWellRestored;
+    public string thresholdId = "1";
 
     private HashSet<Collider> mobsInZone = new HashSet<Collider>();
     private HashSet<Collider> playerCollidersInZone = new HashSet<Collider>();
@@ -55,6 +56,11 @@ public class ConsicrationObject : MonoBehaviour
     {
         CleanUpDestroyedEntities();
         UpdateObjectValue();
+        if(currentValue == maxValue)
+        {
+            if (!string.IsNullOrEmpty(thresholdId))
+                ThresholdManager.Complete(thresholdId);
+        }
     }
 
     private void OnObjectSelected(SelectEnterEventArgs args)
