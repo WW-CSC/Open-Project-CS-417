@@ -42,6 +42,14 @@ public class ConsicrationZoneRing : MonoBehaviour
         if (shader == null) shader = Shader.Find("Unlit/Color");
 
         ringMaterial = new Material(shader);
+        if (ringMaterial.HasProperty("_Surface"))
+        {
+            ringMaterial.SetFloat("_Surface", 1f); // 0 = Opaque, 1 = Transparent
+            ringMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            ringMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            ringMaterial.SetInt("_ZWrite", 0);
+            ringMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
         lineRenderer.material = ringMaterial;
     }
 
@@ -70,6 +78,9 @@ public class ConsicrationZoneRing : MonoBehaviour
         // Multiplying by emissionIntensity triggers HDR glow when URP Bloom is enabled
         Color hdrColor = baseColor * emissionIntensity;
         hdrColor.a = baseColor.a;
+
+        lineRenderer.startColor = baseColor;
+        lineRenderer.endColor = baseColor;
 
         if (ringMaterial.HasProperty("_BaseColor"))
             ringMaterial.SetColor("_BaseColor", hdrColor);

@@ -27,6 +27,7 @@ public class ConsicrationObject : MonoBehaviour
     private XRSimpleInteractable interactable;
     private bool isActivated = false;
     private bool isCompleted = false;
+    [SerializeField] private ConsicrationZoneRing zoneRing;
 
     public float CurrentValue => currentValue;
     public float NormalizedValue => currentValue / maxValue;
@@ -81,6 +82,7 @@ public class ConsicrationObject : MonoBehaviour
         if (!IsClear)
         {
             // Mobs are in the zone: value goes down (scales with mob count)
+            if (zoneRing != null) zoneRing.SetMobState();
             float totalDrain = drainPerMobPerSecond * mobsInZone.Count * Time.deltaTime;
             currentValue -= totalDrain;
 
@@ -94,6 +96,7 @@ public class ConsicrationObject : MonoBehaviour
         {
             // No mobs AND player is inside the zone: value goes up
             currentValue += increaseRate * Time.deltaTime;
+            if (zoneRing != null) zoneRing.SetPlayerState();
 
             if (currentValue >= maxValue)
             {
@@ -101,6 +104,10 @@ public class ConsicrationObject : MonoBehaviour
                 if (!stayActiveAfterMax) isCompleted = true;
                 if (previousValue < maxValue) onWellRestored?.Invoke();
             }
+        }
+        else
+        {
+            if (zoneRing != null) zoneRing.SetIdleState();
         }
         // If neither mobs nor the player are in the zone, the value stays paused
 

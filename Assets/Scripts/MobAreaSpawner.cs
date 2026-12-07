@@ -32,7 +32,10 @@ public class MobAreaSpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        StartSpawning();
+        if (spawnOnStart)
+        {
+            StartSpawning();
+        }
     }
 
     private void OnDisable()

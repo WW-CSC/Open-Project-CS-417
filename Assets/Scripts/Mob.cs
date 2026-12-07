@@ -17,6 +17,12 @@ public class Mob : MonoBehaviour
     private NavMeshAgent agent;
     public float attackRange = 2f;
 
+    [Header("Patrol Settings")]
+    public Transform[] waypoints;
+    public float waypointThreshold = 0.5f;
+    private int currentWaypointIndex = 0;
+    private bool isPatrolling = false;
+
     [Header("Animation")]
     public Animator animator;
     public float animationBlend = 4f;
@@ -32,16 +38,38 @@ public class Mob : MonoBehaviour
         agent.speed = speed;
         if (animator == null) animator = GetComponentInChildren<Animator>();
         if (animator != null) animator.applyRootMotion = false;
+        if (!agent.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5.0f, agent.areaMask))
+            {
+                agent.Warp(hit.position);
+            }
+            else
+            {
+                Debug.LogWarning($"{name} is NOT on a baked NavMesh! Check your NavMesh bake and Agent Area Mask.", this);
+                return;
+            }
+        }
+        if (waypoints != null && waypoints.Length > 0 && target == null)
+        {
+            StartPatrol(waypoints);
+        }
     }
 
     protected virtual void Update()
     {
+        if (dead || !agent.isOnNavMesh) return;
+        bool moving = false;
+        if (isPatrolling)
+        {
+            UpdatePatrol();
+            Animate(moving);
+            return;
+        }
         if (target != null)
         {
             agent.SetDestination(target.position);
         }
-        if (dead) return;
-        bool moving = false;
         Vector3 toGoal = transform.position - target.position;
         distanceToTarget = toGoal.magnitude;
 
@@ -56,17 +84,36 @@ public class Mob : MonoBehaviour
 
         Animate(moving);
     }
+    private void UpdatePatrol()
+    {
+        if (waypoints == null || waypoints.Length == 0) return;
+
+        Transform currentPoint = waypoints[currentWaypointIndex];
+        agent.SetDestination(currentPoint.position);
+
+        if (!agent.pathPending && agent.remainingDistance <= waypointThreshold)
+        {
+            currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
+        }
+    }
+    public void StartPatrol(Transform[] trackWaypoints)
+    {
+        waypoints = trackWaypoints;
+        currentWaypointIndex = 0;
+        isPatrolling = true;
+    }
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        isPatrolling = false;
     }
 
     void Animate(bool moving)
     {
         if (animator == null) return;
         vert = Mathf.MoveTowards(vert, moving ? 1f : 0f, animationBlend * Time.deltaTime);
-        animator.SetFloat("Vert", vert);
-        animator.SetFloat("State", 0f);
+        //animator.SetFloat("Vert", vert);
+        //animator.SetFloat("State", 0f);
     }
 
     void TryAttack()

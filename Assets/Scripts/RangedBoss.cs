@@ -105,7 +105,7 @@ public class RangedBoss: Mob
 
         if (proj.TryGetComponent<Rigidbody>(out Rigidbody rb))
         {
-            rb.linearVelocity = shootDirection * projectileSpeed; // Change to rb.velocity if using Unity 2022 or older
+            rb.linearVelocity = shootDirection * projectileSpeed;
         }
 
         Debug.Log("shot fireball");
