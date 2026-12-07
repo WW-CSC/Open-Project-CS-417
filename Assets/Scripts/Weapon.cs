@@ -15,7 +15,7 @@ public class Weapon : MonoBehaviour
     [Header("Ammo")]
     public string ammoResource = "Bullets";
     public int ammoPerShot = 1;
-    [TextArea] public string outOfAmmoMessage = "Out of Bullets!\nTrade at Wyatt's forge for more.";
+
 
     [Header("References")]
     public Projectile projectilePrefab;

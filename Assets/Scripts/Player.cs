@@ -9,7 +9,6 @@ public class Player : MonoBehaviour
         health = maxHealth;
     }
 
-    // Update is called once per frame
     void Update()
     {
         if(health <= 0)

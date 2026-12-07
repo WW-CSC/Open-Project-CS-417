@@ -49,7 +49,7 @@ public class Mob : MonoBehaviour
             {
                 if (distanceToTarget <= attackRange)
                 {
-                    //TryAttack();
+                    TryAttack();
                 }
             }
 
@@ -69,12 +69,15 @@ public class Mob : MonoBehaviour
         animator.SetFloat("State", 0f);
     }
 
-    void TryAttack(System.Action<float> hit)
+    void TryAttack()
     {
         attackCooldown -= Time.deltaTime;
         if (attackCooldown <= 0f)
         {
-            hit(damage);
+            if (target.TryGetComponent<Player>(out var player))
+            {
+                player.TakeDamage(damage);
+            }
             attackCooldown = attackInterval;
         }
     }
