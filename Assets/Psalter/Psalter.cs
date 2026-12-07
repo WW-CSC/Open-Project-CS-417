@@ -4,11 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-/*
-Todo:
-    - Make sure empty leaves can be created
-    - Author all miracles as `ScriptableObject`s
-*/
 
 // The prefab is authored in its closed pose
 // +X toward the leaves and the binding runns along local Z
@@ -42,22 +37,95 @@ public class Psalter : MonoBehaviour {
     private int appliedTurnedLeafCount = -1;
     private float appliedTopLeafRotateAmount = -1f;
     private bool animInProgress = false;
+    private bool initialized = false;
+
+
+    [SerializeField]
+    private BaseMiracleDefinition[] testMiracles = Array.Empty<BaseMiracleDefinition>();
+    //+Z points out of the shield, +Y points up.
+    [SerializeField] private Transform castOrigin;
+    private BaseMiracleEffect activeEffect;
 
     ////////////// Public section
     public GameObject leafPrefab;
-    private bool initalized = false;
     public bool isOpen { get; private set; }
     public GameObject frontCoverLayoutPrefab;
     public InputActionReference openAction;
     public InputActionReference closeAction;
     public InputActionReference nextPageAction;
     public InputActionReference previousPageAction;
+    public InputActionReference castAction;
     public float openAnimDuration;
     public float closeAnimDuration;
     public float nextPageAnimDuration;
     public float previousPageAnimDuration;
 
     ////////////// Private helpers
+    // Subscribe only while this is enabled
+    private void BindAction(InputActionReference reference, Action<InputAction.CallbackContext> callback) {
+        if (reference == null || reference.action == null) { return; }
+        reference.action.performed += callback;
+        reference.action.Enable();
+    }
+
+    private void UnbindAction(InputActionReference reference, Action<InputAction.CallbackContext> callback) {
+        if (reference == null || reference.action == null) { return; }
+        reference.action.performed -= callback;
+    }
+
+    private void OnOpenPerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { Open(openAnimDuration, () => {}); }
+    }
+    private void OnClosePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { Close(closeAnimDuration, () => {}); }
+    }
+    private void OnNextPagePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { NextPage(nextPageAnimDuration, () => {}); }
+    }
+    private void OnPreviousPagePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { PreviousPage(previousPageAnimDuration, () => {}); }
+    }
+    private void OnCastPerformed(InputAction.CallbackContext ctx) {
+        if (!TryCastCurrentMiracle()) {
+            Debug.Log("Psalter: Cast rejected. Open to a complete Miracle spread and check its effect.", this);
+        }
+    }
+
+    [ContextMenu("Cast Current Miracle (Play Mode)")]
+    private void TestCastCurrentMiracle() {
+        if (Application.isPlaying) { OnCastPerformed(default); }
+    }
+
+    private void ClearActiveEffect() {
+        if (activeEffect) {
+            activeEffect.gameObject.SetActive(false);
+            Destroy(activeEffect.gameObject);
+        }
+        activeEffect = null;
+    }
+
+    private bool CastMiracle(BaseMiracleDefinition miracle) {
+        if (!miracle.effect || !miracle.effect.gameObject.activeSelf || !miracle.effect.enabled) {
+            Debug.LogWarning($"Psalter: {miracle.miracleName} needs an active, enabled effect prefab.", this);
+            return false;
+        }
+
+        Transform origin = castOrigin ? castOrigin : transform;
+        if (!origin.gameObject.activeInHierarchy) {
+            Debug.LogWarning("Psalter: Cast Origin is inactive.", this);
+            return false;
+        }
+        // The effect prefab is an instance, never shared runtime state on the asset.
+        BaseMiracleEffect effect = Instantiate(miracle.effect, origin, false);
+        effect.transform.localPosition = Vector3.zero;
+        effect.transform.localRotation = Quaternion.identity;
+        ClearActiveEffect();
+        activeEffect = effect;
+        effect.Cast();
+        Debug.Log($"Psalter: Cast {miracle.miracleName}.", this);
+        return true;
+    }
+
     // Calculate proper pose and apply it
     private void ApplyBookPose() {
         openAmount = Mathf.Clamp01(openAmount);
@@ -191,8 +259,8 @@ public class Psalter : MonoBehaviour {
     also initialize input
     */
     private void Initialize() {
-        if (initalized && leaves != null) { return; }
-        initalized = false;
+        if (initialized && leaves != null) { return; }
+        initialized = false;
 
         for (int i = 0; i < transform.childCount; i++) {
             GameObject child = transform.GetChild(i).gameObject;
@@ -237,23 +305,25 @@ public class Psalter : MonoBehaviour {
         closedFrontCoverPivotPosition = frontCoverPivot.transform.localPosition;
         isOpen = false;
         animInProgress = false;
-        // Setup and enable input action(s)
-        openAction.action.Enable();
-        openAction.action.performed += (ctx) => { Open(openAnimDuration, () => {}); };
-        closeAction.action.Enable();
-        closeAction.action.performed += (ctx) => { Close(closeAnimDuration, () => {}); };
-        nextPageAction.action.Enable();
-        nextPageAction.action.performed += (ctx) => { NextPage(nextPageAnimDuration, () => {}); };
-        previousPageAction.action.Enable();
-        previousPageAction.action.performed += (ctx) => { PreviousPage(previousPageAnimDuration, () => {}); };
         // Finish and update thickness
-        initalized = true;
+        initialized = true;
         UpdateBookThickness();
     }
 
+    // Number the physical page faces in reading order, starting from 1
+    private void UpdatePageNumbers() {
+        for (int i = 0; i < leaves.Count; i++) {
+            int frontPageNumber = 2 * (leaves.Count - 1 - i) + 1;
+            BasePsalterLeafContent? f = leaves[i].GetFrontContent();
+            BasePsalterLeafContent? b = leaves[i].GetBackContent();
+            if (f) { f.SetPageNumber(frontPageNumber); }
+            if (b) { b.SetPageNumber(frontPageNumber + 1); }
+        }
+    }
+
     private void SetOpenAmount(float amount) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
 
         openAmount = Mathf.Clamp01(amount);
         ApplyBookPose();
@@ -261,8 +331,8 @@ public class Psalter : MonoBehaviour {
 
     // Use `SetTurnedLeafCount` to commit turn
     private void SetTopLeafRotateAmount(float amount) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
         if (turnedLeafCount >= leaves.Count) { return; }
 
         topLeafRotateAmount = Mathf.Clamp01(amount);
@@ -270,13 +340,69 @@ public class Psalter : MonoBehaviour {
     }
 
     private void SetTurnedLeafCount(int count) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
         // The highest-index leaf is the first one seen when opened
         count = Mathf.Clamp(count, 0, leaves.Count);
         if (count != turnedLeafCount) { topLeafRotateAmount = 0f; }
         turnedLeafCount = count;
         ApplyBookPose();
+    }
+
+    // The top of the closed stack is the beginning of the book.
+    // Adding at the bottom lets AddMiracle append in reading order.
+    private Leaf? CreateEmptyLeaf(bool atTop) {
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return null; }
+        if (!leafPrefab.GetComponent<Leaf>()) {
+            Debug.LogError("Psalter: Leaf prefab is missing its Leaf component.", this);
+            return null;
+        }
+
+        float leafHeight = leafPrefab.transform.localScale.y;
+        float backCoverTop = backCover.transform.localPosition.y + backCover.transform.localScale.y / 2f;
+
+        // Existing leaves determine the height of the new leaf's center
+        int leafIndex = leaves.Count;
+        float stackHeight = leafIndex * leafHeight;
+        float leafCenterY = backCoverTop + stackHeight + leafHeight / 2f;
+        
+        GameObject newPivot = new GameObject($"LeafPivot{leafIndex}");
+        newPivot.transform.SetParent(transform, false);
+        Vector3 pivotPosition = closedFrontCoverPivotPosition;
+        pivotPosition.y = leafCenterY;
+        newPivot.transform.localPosition = pivotPosition;
+
+        // `LeafSpawnRef` gives leaf's center in Psalter's local space
+        Vector3 spawnPosition = leafSpawnRef.transform.localPosition;
+        spawnPosition.y = leafCenterY;
+        leafSpawnRef.transform.localPosition = spawnPosition;
+
+        GameObject spawnedLeaf = Instantiate(leafPrefab, newPivot.transform, false);
+        spawnedLeaf.transform.localPosition = spawnPosition - pivotPosition;
+        
+        Leaf l = spawnedLeaf.GetComponent<Leaf>();
+        /*
+        Appending adds a leaf at the top of the closed stack. If some
+        leaves have already been turned, the new leaf precedes them, so
+        include it in the turned stack without changing their identities
+        */
+        if (atTop) {
+            if (turnedLeafCount > 0) { turnedLeafCount++; }
+            else { topLeafRotateAmount = 0f; }
+            leaves.Add(l);
+            leafPivots.Add(newPivot.transform);
+        } else {
+            // Keep existing turned leaves turned; the new leaf is unturned.
+            leaves.Insert(0, l);
+            leafPivots.Insert(0, newPivot.transform);
+            for (int i = 0; i < leafPivots.Count; i++) {
+                leafPivots[i].name = $"LeafPivot{i}";
+            }
+        }
+        UpdatePageNumbers();
+        UpdateBookThickness();
+        return l;
     }
 
     // turn to left => direction = true
@@ -337,85 +463,94 @@ public class Psalter : MonoBehaviour {
     }
     
     ////////////// Public endpoints
-    public void SetFrontCoverContent(FrontCoverContent content) {
+    public void SetFrontCover(string title, string subtitle) {
         Canvas c = frontCoverCanvas;
         foreach (Transform child in c.transform) {
             child.gameObject.SetActive(false);
             Destroy(child.gameObject);
         }
-        FrontCoverLayout r = Instantiate(frontCoverLayoutPrefab, c.transform).GetComponent<FrontCoverLayout>();
-        r.SetContent(content);
+        PsalterFrontCoverContent r = Instantiate(frontCoverLayoutPrefab, c.transform).GetComponent<PsalterFrontCoverContent>();
+        r.SetTitle(title);
+        r.SetSubtitle(subtitle);
     }
     
-    // Create a new leaf on top of the stack
-    public void CreateLeaf(LeafContentBase front, LeafContentBase back) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+    // Create a new empty leaf on top of the stack
+    public void CreateEmptyLeaf() { CreateEmptyLeaf(true); }
 
-        float leafHeight = leafPrefab.transform.localScale.y;
-        float backCoverTop = backCover.transform.localPosition.y + backCover.transform.localScale.y / 2f;
+    public void AddMiracle(BaseMiracleDefinition m) {
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
+        if (!m) {
+            Debug.LogError("Psalter: Cannot add a null Miracle.", this);
+            return;
+        }
+        if (animInProgress) {
+            Debug.LogWarning("Psalter: Cannot add a Miracle during a book animation.", this);
+            return;
+        }
+        if (!m.graphic) {
+            Debug.LogWarning("Psalter: Miracle has no graphic assigned.", this);
+        }
+        Leaf template = leafPrefab.GetComponent<Leaf>();
+        if (!template || !template.HasMiracleLayouts()) {
+            Debug.LogError("Psalter: Assign the Miracle layouts on LeafPrefab.", this);
+            return;
+        }
 
-        // Existing leaves determine the height of the new leaf's center
-        int leafIndex = leaves.Count;
-        float stackHeight = leafIndex * leafHeight;
-        float leafCenterY = backCoverTop + stackHeight + leafHeight / 2f;
-        
-        int frontPageNum = 2 * leaves.Count + 1;
-        int backPageNum = 2 * leaves.Count + 2;
+        // The last leaf's unused back becomes the next spread's left page.
+        // Create a starter leaf if the book is empty (or that face is occupied).
+        Leaf? left = leaves.Count == 0 ? null : leaves[0];
+        if (!left || left.GetBackContent()) { left = CreateEmptyLeaf(false); }
+        if (!left) { return; }
 
-        GameObject newPivot = new GameObject($"LeafPivot{leafIndex}");
-        newPivot.transform.SetParent(transform, false);
-        Vector3 pivotPosition = closedFrontCoverPivotPosition;
-        pivotPosition.y = leafCenterY;
-        newPivot.transform.localPosition = pivotPosition;
+        Leaf? right = CreateEmptyLeaf(false);
+        if (!right) { return; }
 
-        // `LeafSpawnRef` gives leaf's center in Psalter's local space
-        Vector3 spawnPosition = leafSpawnRef.transform.localPosition;
-        spawnPosition.y = leafCenterY;
-        leafSpawnRef.transform.localPosition = spawnPosition;
+        // A spread is the back of a turned leaf and the front of the next leaf.
+        PsalterLeafMiracleGraphic? graphic = left.SetBackMiracleGraphic(m.graphic);
+        PsalterLeafMiracleInfo? info = right.SetFrontMiracleInfo(m);
+        if (!graphic || !info) {
+            Debug.LogError("Psalter: Could not create both Miracle pages.", this);
+        } else {
+            info.SetPairedGraphic(graphic);
+        }
+        UpdatePageNumbers();
+    }
 
-        GameObject spawnedLeaf = Instantiate(leafPrefab, newPivot.transform, false);
-        spawnedLeaf.transform.localPosition = spawnPosition - pivotPosition;
-        
-        Leaf l = spawnedLeaf.GetComponent<Leaf>();
-        l.SetFrontContent(front);
-        l.SetBackContent(back);
-        l.SetFrontPageNumber(frontPageNum);
-        l.SetBackPageNumber(backPageNum);
+    public BaseMiracleDefinition? GetCurrentMiracle() {
+        if (!isActiveAndEnabled || !initialized || leaves == null || !isOpen || animInProgress) { return null; }
+        if (turnedLeafCount <= 0 || turnedLeafCount >= leaves.Count) { return null; }
 
-        /*
-        Appending adds a leaf at the top of the closed stack. If some
-        leaves have already been turned, the new leaf precedes them, so
-        include it in the turned stack without changing their identities
-        */
-        if (turnedLeafCount > 0) { turnedLeafCount++; }
-        else { topLeafRotateAmount = 0f; }
-        leaves.Add(l);
-        leafPivots.Add(newPivot.transform);
-        UpdateBookThickness();
+        int rightIndex = leaves.Count - turnedLeafCount - 1;
+        PsalterLeafMiracleInfo info = leaves[rightIndex].GetFrontContent() as PsalterLeafMiracleInfo;
+        PsalterLeafMiracleGraphic graphic = leaves[rightIndex + 1].GetBackContent() as PsalterLeafMiracleGraphic;
+        // Do not cast an incomplete or mismatched spread
+        if (!info || !graphic || !info.Miracle || info.PairedGraphic != graphic) { return null; }
+        return info.Miracle;
+    }
+
+    // MVP: no gesture recognition yet
+    public bool TryCastCurrentMiracle() {
+        BaseMiracleDefinition? miracle = GetCurrentMiracle();
+        return miracle && CastMiracle(miracle);
+    }
+
+    // A future recognizer can call this for a completed gesture
+    public bool TryCastCurrentMiracle(MiracleGesture gesture) {
+        BaseMiracleDefinition? miracle = GetCurrentMiracle();
+        return miracle && miracle.gesture == gesture && CastMiracle(miracle);
     }
 
     public Leaf GetLeaf(int stack_index) {
-        if (!initalized || leaves == null) { Initialize(); }
+        if (!initialized || leaves == null) { Initialize(); }
         if (stack_index < 0 || stack_index > leaves.Count - 1) { throw new System.ArgumentException("Invalid 'stack_index'"); }
         return leaves[stack_index];
     }
 
-    public void UpdateLeaf(int stack_index, LeafContentBase front, LeafContentBase back) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (stack_index < 0 || stack_index > leaves.Count - 1) { throw new System.ArgumentException("Invalid 'stack_index'"); }
-        int frontPageNum = 2 * leaves.Count + 1;
-        int backPageNum = 2 * leaves.Count + 2;
-        leaves[stack_index].SetFrontContent(front);
-        leaves[stack_index].SetBackContent(back);
-        leaves[stack_index].SetFrontPageNumber(frontPageNum);
-        leaves[stack_index].SetBackPageNumber(backPageNum);
-    }
-
     // Remove a leaf by its zero-based index in the closed stack
     public void RemoveLeaf(int stack_index) {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
         if (stack_index < 0 || stack_index >= leaves.Count) {
             Debug.LogWarning($"RemoveLeaf: Invalid stack index {stack_index}.", this);
             return;
@@ -437,11 +572,7 @@ public class Psalter : MonoBehaviour {
             leafPivots[i].name = $"LeafPivot{i}";
         }
 
-        // Update page numbers; is this right?
-        for (int i = 0; i < leaves.Count; i++) {
-            leaves[i].SetFrontPageNumber(leaves.Count - i - 1);
-            leaves[i].SetBackPageNumber(leaves.Count - i);
-        }
+        UpdatePageNumbers();
 
         // Keep the spawn reference at the top leaf's closed height
         // If the stack is empty, keep at the first leaf's spawn height 
@@ -453,6 +584,7 @@ public class Psalter : MonoBehaviour {
 
         UpdateBookThickness();
     }
+
     // Open the Psalter's front cover
     public void Open(float duration, Action onAnimComplete) { StartCoroutine(AnimateFrontCoverFlip(duration, true, onAnimComplete)); }
     // Close the Psalter's front cover
@@ -466,23 +598,51 @@ public class Psalter : MonoBehaviour {
     void Awake() {
         Initialize();  
     }
+    void OnEnable() {
+        if (initialized) { ApplyBookPose(); }
+        BindAction(openAction, OnOpenPerformed);
+        BindAction(closeAction, OnClosePerformed);
+        BindAction(nextPageAction, OnNextPagePerformed);
+        BindAction(previousPageAction, OnPreviousPagePerformed);
+        BindAction(castAction, OnCastPerformed);
+    }
+
+    void OnDisable() {
+        UnbindAction(openAction, OnOpenPerformed);
+        UnbindAction(closeAction, OnClosePerformed);
+        UnbindAction(nextPageAction, OnNextPagePerformed);
+        UnbindAction(previousPageAction, OnPreviousPagePerformed);
+        UnbindAction(castAction, OnCastPerformed);
+        ClearActiveEffect();
+        if (animInProgress) {
+            StopAllCoroutines();
+            openAmount = openAmount >= 0.5f ? 1f : 0f;
+            if (topLeafRotateAmount >= 0.5f && leaves != null && turnedLeafCount < leaves.Count) {
+                turnedLeafCount++;
+            }
+            topLeafRotateAmount = 0f;
+            animInProgress = false;
+        }
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
-        if (!initalized || leaves == null) { Initialize(); }
-        if (!initalized) { return; }
+        if (!initialized || leaves == null) { Initialize(); }
+        if (!initialized) { return; }
+        // Skip first page bc it's blank
+        
 
         // testing and example leaf creation 
-        
-        // SetFrontCoverContent(new FrontCoverContent{title = "Psalter", subtitle = "Book of Miracles"});
-        // CreateLeaf(new FirstLeafContent{title = "First Page",
-        //                                mainText = "First page can't really hold anything, we require a spread of 2 leaves to display a miracle",
-        //                                footerText = "Some footer text"
-        //                                }, new LeafInfoContent{
-        //                                title = "Second Page",
-        //                                subtitle = "second page",
-        //                                mainText = "the second page",
-        //                                footerText = "Some footer text"});
-        
+        SetFrontCover("Psalterium", "Ordo Benedictinus");
+
+        if (testMiracles != null) {
+            foreach (BaseMiracleDefinition m in testMiracles) {
+                AddMiracle(m);
+            }
+        }
+        if (leaves.Count >= 2) {
+            SetTurnedLeafCount(1);
+        }
     }
 
     // Update is called once per frame

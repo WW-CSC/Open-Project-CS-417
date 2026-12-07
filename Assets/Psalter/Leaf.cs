@@ -5,14 +5,16 @@ public class Leaf : MonoBehaviour {
     private Canvas frontCanvas;
     private Canvas backCanvas;
     private bool initialized = false;
-    private GameObject frontLayoutPrefab;
-    private GameObject backLayoutPrefab;
+    // These names match the references already serialized in LeafPrefab.
+    [SerializeField] private GameObject leafInfoLayoutPrefab;
+    [SerializeField] private GameObject leafGraphicLayoutPrefab;
+    private GameObject? frontLayoutInstance = null;
+    private GameObject? backLayoutInstance = null;
 
-    public LeafContentBase? frontContent {get; private set; }
-    public LeafContentBase? backContent {get; private set; }
-    public GameObject leafInfoLayoutPrefab;
-    public GameObject leafGraphicLayoutPrefab;
-    public GameObject firstLeafLayoutPrefab;
+    public bool HasMiracleLayouts() {
+        return leafInfoLayoutPrefab && leafInfoLayoutPrefab.GetComponent<PsalterLeafMiracleInfo>() &&
+               leafGraphicLayoutPrefab && leafGraphicLayoutPrefab.GetComponent<PsalterLeafMiracleGraphic>();
+    }
 
     private void Initialize() {
         if (initialized) { return; }
@@ -21,8 +23,8 @@ public class Leaf : MonoBehaviour {
         for (int i = 0; i < transform.childCount; i++) {
             GameObject child = transform.GetChild(i).gameObject;
             if (child.name == "LeafContentRoot") {
-                frontCanvas = child.transform.Find("FrontCanvas").GetComponent<Canvas>();
-                backCanvas = child.transform.Find("BackCanvas").GetComponent<Canvas>();
+                frontCanvas = child.transform.Find("FrontCanvas")?.GetComponent<Canvas>();
+                backCanvas = child.transform.Find("BackCanvas")?.GetComponent<Canvas>();
                 if (frontCanvas == null || backCanvas == null) {
                     Debug.LogError("Leaf: Missing front or back canvas", this);
                     return;
@@ -30,80 +32,53 @@ public class Leaf : MonoBehaviour {
                 break;
             }
         }
-        frontContent = null;
-        backContent = null;
+        if (frontCanvas == null || backCanvas == null) {
+            Debug.LogError("Leaf: Missing LeafContentRoot or its canvases", this);
+            return;
+        }
         initialized = true;
-        
+    }
+    private BasePsalterLeafContent? GetContent(GameObject? p) {
+        if (p) { return p.GetComponent<BasePsalterLeafContent>(); }
+        return null;
+    }
+    public BasePsalterLeafContent? GetFrontContent() {
+        return GetContent(frontLayoutInstance);
+    }
+    public BasePsalterLeafContent? GetBackContent() {
+        return GetContent(backLayoutInstance);
+    }
+    // Instantiate a layout on one face, not on the leaf's transform.
+    private T? SetContent<T>(GameObject prefab, Canvas canvas, ref GameObject? instance)
+        where T : BasePsalterLeafContent {
+        if (!initialized || !prefab || !prefab.GetComponent<T>()) {
+            Debug.LogError("Leaf: Missing canvas or invalid layout prefab", this);
+            return null;
+        }
+        if (instance) {
+            instance.SetActive(false);
+            Destroy(instance);
+        }
+        instance = Instantiate(prefab, canvas.transform, false);
+        return instance.GetComponent<T>();
     }
 
-    private void ApplyContent(Canvas canvas, LeafContentBase? content) {
-        // Remove anything previously instantiated
-        foreach (Transform child in canvas.transform) {
-            child.gameObject.SetActive(false);
-            Destroy(child.gameObject);
-        }
-
-        switch (content) {
-            case LeafInfoContent info: {
-                GameObject inst = Instantiate(leafInfoLayoutPrefab, canvas.transform);
-                if (canvas == frontCanvas) { frontLayoutPrefab = inst; } else {backLayoutPrefab = inst; }
-                LeafInfoLayout r = inst.GetComponent<LeafInfoLayout>();
-                r.SetContent(info);
-                break;
-            }
-
-            case LeafGraphicContent graphic: {
-                GameObject inst = Instantiate(leafGraphicLayoutPrefab, canvas.transform);
-                if (canvas == frontCanvas) { frontLayoutPrefab = inst; } else {backLayoutPrefab = inst; }
-                LeafGraphicLayout r = inst.GetComponent<LeafGraphicLayout>();
-                r.SetContent(graphic);
-                break;
-            }
-                
-            case FirstLeafContent firstLeaf: {
-                GameObject inst = Instantiate(firstLeafLayoutPrefab, canvas.transform);
-                if (canvas == frontCanvas) { frontLayoutPrefab = inst; } else {backLayoutPrefab = inst; }
-                FirstLeafLayout r = inst.GetComponent<FirstLeafLayout>();
-                r.SetContent(firstLeaf);
-                break;
-            }
-
-            case null: {
-                break;
-            }
-                
-
-            default: { throw new System.NotSupportedException($"Unsupported content: {content.GetType()}"); }
-        }
+    public PsalterLeafMiracleInfo? SetFrontMiracleInfo(BaseMiracleDefinition m) {
+        Initialize();
+        PsalterLeafMiracleInfo? info = SetContent<PsalterLeafMiracleInfo>(
+            leafInfoLayoutPrefab, frontCanvas, ref frontLayoutInstance);
+        if (info) { info.SetMiracle(m); }
+        return info;
     }
 
-    private void SetPageNumber(LeafContentBase? content, GameObject layout_prefab, int page_num) {
-        if (content == null) { return; }
-        switch (content) {
-            case LeafInfoContent info: {
-                layout_prefab.GetComponent<LeafInfoLayout>().SetPageNumber(page_num);
-                break;
-            }
-
-            case LeafGraphicContent graphic: {
-                layout_prefab.GetComponent<LeafGraphicLayout>().SetPageNumber(page_num);
-                break;
-            }
-                
-            case FirstLeafContent firstLeaf: {
-                layout_prefab.GetComponent<FirstLeafLayout>().SetPageNumber(page_num);
-                break;
-            }
-
-            default: { throw new System.NotSupportedException($"Unsupported content: {content.GetType()}"); }
-        }
+    public PsalterLeafMiracleGraphic? SetBackMiracleGraphic(Sprite graphic) {
+        Initialize();
+        PsalterLeafMiracleGraphic? content = SetContent<PsalterLeafMiracleGraphic>(
+            leafGraphicLayoutPrefab, backCanvas, ref backLayoutInstance);
+        if (content) { content.SetGraphic(graphic); }
+        return content;
     }
 
-    public void SetFrontContent(LeafContentBase? content) { frontContent = content; ApplyContent(frontCanvas, content); }
-    public void SetBackContent(LeafContentBase? content) { backContent = content; ApplyContent(backCanvas, content); }
-    public void SetFrontPageNumber(int page_num) { SetPageNumber(frontContent, frontLayoutPrefab, page_num); }
-    public void SetBackPageNumber(int page_num) { SetPageNumber(backContent, backLayoutPrefab, page_num); }
-    
     void Awake() { Initialize(); }
 
     // Update is called once per frame
