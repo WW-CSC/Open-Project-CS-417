@@ -39,6 +39,7 @@ public class RangedBoss: Mob
         if (distance < idealMinDistance)
         {
             // Player is too close -> back away while staying on the Graveyard NavMesh
+            Debug.Log("to close");
             Vector3 directionAway = (transform.position - target.position).normalized;
             Vector3 retreatTarget = transform.position + directionAway * (idealMinDistance - distance + 2f);
 
@@ -51,12 +52,14 @@ public class RangedBoss: Mob
         else if (distance > idealMaxDistance)
         {
             // Player is too far -> move closer until inside ideal range
+            Debug.Log("ToFar");
             bossAgent.isStopped = false;
             bossAgent.SetDestination(target.position);
         }
         else
         {
             // Inside ideal range -> stop moving and fire
+            Debug.Log("in range");
             bossAgent.isStopped = true;
         }
     }
@@ -104,5 +107,7 @@ public class RangedBoss: Mob
         {
             rb.linearVelocity = shootDirection * projectileSpeed; // Change to rb.velocity if using Unity 2022 or older
         }
+
+        Debug.Log("shot fireball");
     }
 }

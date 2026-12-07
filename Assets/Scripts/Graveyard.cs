@@ -40,12 +40,13 @@ public class Graveyard : MonoBehaviour
                 SpawnWave();
             }
         }
+        levelCompleted = true;
 
     }
 
     void Update()
     {
-        if (trigger.isTriggered() != false)
+        if (trigger.isTriggered() != false && levelStarted != true)
         {
             levelStarted = true;
         }
