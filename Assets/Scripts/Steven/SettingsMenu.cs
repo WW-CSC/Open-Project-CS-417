@@ -114,7 +114,7 @@ namespace Venatio
             SectionHeader("Tolerance");
             Row("Dash timing", 0.2f, 0.7f, () => HuntSettings.DashWindow, v => HuntSettings.DashWindow = v, v => v.ToString("0.00") + " s");
             Row("Charger snap", 0.03f, 0.14f, () => HuntSettings.SnapRadius, v => HuntSettings.SnapRadius = v, v => Mathf.RoundToInt(v * 100f) + " cm");
-            Row("Lever stroke", 30f, 75f, () => HuntSettings.LeverAngle, v => HuntSettings.LeverAngle = v, v => Mathf.RoundToInt(v) + "°");
+            Row("Lever stroke", 45f, 150f, () => HuntSettings.LeverAngle, v => HuntSettings.LeverAngle = v, v => Mathf.RoundToInt(v) + "°");
 
             column = Column(rt, new Vector2(270f, 0f));
             rowIndex = 0;

@@ -18,7 +18,7 @@ namespace Venatio
         // Tolerances
         public static float DashWindow = 0.35f;       // seconds between the two flicks
         public static float SnapRadius = 0.06f;       // metres, charger seating zones
-        public static float LeverAngle = 55f;         // degrees the lever must travel
+        public static float LeverAngle = 90f;         // degrees the lever must travel
         // Audio, 0..1
         public static float Music = 0.8f, Weapons = 1f, Monsters = 1f, Voice = 1f, Ambience = 0.8f;
         // Outlines
