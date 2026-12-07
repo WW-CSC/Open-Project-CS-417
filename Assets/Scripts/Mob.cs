@@ -34,7 +34,7 @@ public class Mob : MonoBehaviour
         if (animator != null) animator.applyRootMotion = false;
     }
 
-    void Update()
+    protected virtual void Update()
     {
         if (target != null)
         {
