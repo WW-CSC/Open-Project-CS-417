@@ -1,0 +1,490 @@
+using UnityEngine;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine.InputSystem;
+
+/*
+Todo:
+    - Make sure empty leaves can be created
+    - Author all miracles as `ScriptableObject`s
+*/
+
+// The prefab is authored in its closed pose
+// +X toward the leaves and the binding runns along local Z
+public class Psalter : MonoBehaviour {
+    // Named components of the Psalter's prefab
+    public struct PsalterComponent {
+        public const string Spine = "Spine";
+        public const string BackCover = "BackCover";
+        public const string FrontCoverPivot = "FrontCoverPivot";
+        public const string FrontCover = "FrontCover";
+        public const string FrontCoverCanvas = "Canvas";
+        public const string LeafSpawnRef = "LeafSpawnRef";
+    }
+    // Psalter's components
+    private GameObject spine;
+    private GameObject backCover;
+    private GameObject frontCoverPivot;
+    private GameObject frontCover;
+    private Canvas frontCoverCanvas;
+    private GameObject leafSpawnRef;
+    // Leaves and their pivots
+    private List<Leaf> leaves;
+    private List<Transform> leafPivots;
+    // Track moving components: leaves, front cover, and spine
+    private float openAmount = 0f;
+    private int turnedLeafCount = 0;
+    private float topLeafRotateAmount = 0f;
+    private Vector3 closedSpinePosition;
+    private Vector3 closedFrontCoverPivotPosition;
+    private float appliedOpenAmount = -1f;
+    private int appliedTurnedLeafCount = -1;
+    private float appliedTopLeafRotateAmount = -1f;
+    private bool animInProgress = false;
+
+    ////////////// Public section
+    public GameObject leafPrefab;
+    private bool initalized = false;
+    public bool isOpen { get; private set; }
+    public GameObject frontCoverLayoutPrefab;
+    public InputActionReference openAction;
+    public InputActionReference closeAction;
+    public InputActionReference nextPageAction;
+    public InputActionReference previousPageAction;
+    public float openAnimDuration;
+    public float closeAnimDuration;
+    public float nextPageAnimDuration;
+    public float previousPageAnimDuration;
+
+    ////////////// Private helpers
+    // Calculate proper pose and apply it
+    private void ApplyBookPose() {
+        openAmount = Mathf.Clamp01(openAmount);
+        turnedLeafCount = Mathf.Clamp(turnedLeafCount, 0, leaves.Count);
+        topLeafRotateAmount = Mathf.Clamp01(topLeafRotateAmount);
+        if (turnedLeafCount == leaves.Count) { topLeafRotateAmount = 0f; }
+
+        Quaternion spineRotation = Quaternion.AngleAxis(90f * openAmount, Vector3.forward);
+        Quaternion coverRotation = Quaternion.AngleAxis(180f * openAmount, Vector3.forward);
+
+        // Avoid a prefab hierarchy change by keeping the spine a root child 
+        Vector3 spineHinge = closedSpinePosition;
+        spineHinge.y = backCover.transform.localPosition.y;
+
+        // For the `Psalter`'s prefab, the closed spine touches the back cover at +X
+        Vector3 spineContactOffset = new Vector3(
+            spine.transform.localScale.x / 2f,
+            closedSpinePosition.y - spine.transform.localScale.y / 2f - spineHinge.y,
+            0f
+        );
+        float hingeShiftX = spineContactOffset.x - (spineRotation * spineContactOffset).x;
+        Vector3 movedSpineHinge = spineHinge + Vector3.right * hingeShiftX;
+
+        spine.transform.localRotation = spineRotation;
+        spine.transform.localPosition = movedSpineHinge + spineRotation * (closedSpinePosition - spineHinge);
+
+        Vector3 closedSpineCorner = closedSpinePosition + new Vector3(
+            spine.transform.localScale.x / 2f,
+            spine.transform.localScale.y / 2f,
+            0f
+        );
+        Vector3 spineCorner = movedSpineHinge + spineRotation * (closedSpineCorner - spineHinge);
+        Vector3 coverInnerEdgeOffset = frontCover.transform.localPosition;
+        coverInnerEdgeOffset.x -= frontCover.transform.localScale.x / 2f;
+        Vector3 closedCoverJoint = closedFrontCoverPivotPosition + coverInnerEdgeOffset;
+        
+        float jointOffset = Mathf.Lerp(
+            closedCoverJoint.y - closedSpineCorner.y,
+            spine.transform.localScale.x / 2f,
+            openAmount
+        );
+        Vector3 coverJoint = spineCorner + coverRotation * (Vector3.up * jointOffset);
+        coverJoint.z = closedCoverJoint.z;
+
+        frontCoverPivot.transform.localRotation = coverRotation;
+        frontCoverPivot.transform.localPosition = coverJoint - coverRotation * coverInnerEdgeOffset;
+
+        UpdateLeafPositions(coverRotation);
+        isOpen = openAmount >= 1f;
+        appliedOpenAmount = openAmount;
+        appliedTurnedLeafCount = turnedLeafCount;
+        appliedTopLeafRotateAmount = topLeafRotateAmount;
+    }
+
+    // Update all leaf positions w.r.t the front cover's rotation and the current top unturned leaf's rotation amount
+    private void UpdateLeafPositions(Quaternion cover_rotation) {
+        float leafHeight = leafPrefab.transform.localScale.y;
+        float backCoverTop = backCover.transform.localPosition.y + backCover.transform.localScale.y / 2f;
+        float frontCoverBottomOffset = frontCover.transform.localPosition.y - frontCover.transform.localScale.y / 2f;
+
+        int topLeafIndex = leaves.Count - turnedLeafCount - 1;
+        for (int i = 0; i < leafPivots.Count; i++) {
+            Transform pivot = leafPivots[i];
+            if (i >= leaves.Count - turnedLeafCount) {
+                // Turned leaves follow the front cover's inside face
+                // The first turned leaf is closest to the cover
+                int stackIndex = leaves.Count - 1 - i;
+                Vector3 offset = Vector3.up * (
+                    frontCoverBottomOffset - (stackIndex + 0.5f) * leafHeight
+                );
+                pivot.localPosition = frontCoverPivot.transform.localPosition + cover_rotation * offset;
+                pivot.localRotation = cover_rotation;
+            } else {
+                // Unturned leaves stay on the back cover
+                Vector3 pivotPosition = closedFrontCoverPivotPosition;
+                pivotPosition.y = backCoverTop + (i + 0.5f) * leafHeight;
+                pivot.localPosition = pivotPosition;
+                pivot.localRotation = Quaternion.identity;
+
+                if (i == topLeafIndex && topLeafRotateAmount > 0f) {
+                    // Interpolate to the next slot on the turned stack
+                    // Keeps both endpoints identical to the regular stacked poses
+                    Vector3 offset = Vector3.up * (
+                        frontCoverBottomOffset - (turnedLeafCount + 0.5f) * leafHeight
+                    );
+                    Vector3 turnedPosition = frontCoverPivot.transform.localPosition + cover_rotation * offset;
+                    pivot.localPosition = Vector3.Lerp(
+                        pivotPosition, turnedPosition, topLeafRotateAmount
+                    );
+                    pivot.localRotation = Quaternion.AngleAxis(
+                        180f * openAmount * topLeafRotateAmount, Vector3.forward
+                    );
+                }
+            }
+        }
+    }
+
+    // Update Psalter's thickness to number of leaves present
+    private void UpdateBookThickness() {
+        float leafHeight = leafPrefab.transform.localScale.y;
+        float stackHeight = leaves.Count * leafHeight;
+        float backCoverHeight = backCover.transform.localScale.y;
+        float frontCoverHeight = frontCover.transform.localScale.y;
+
+        float backCoverTop = backCover.transform.localPosition.y + backCoverHeight / 2f;
+        float backCoverBottom = backCoverTop - backCoverHeight;
+
+        // hinge height from the cover's closed-state offset
+        float frontCoverBottomOffset = frontCover.transform.localPosition.y - frontCoverHeight / 2f;
+        Vector3 pivotPosition = closedFrontCoverPivotPosition;
+        pivotPosition.y = backCoverTop + stackHeight - frontCoverBottomOffset;
+        closedFrontCoverPivotPosition = pivotPosition;
+
+        // Span from the bottom of the back cover to the top of the front cover when closed
+        float frontCoverTop = backCoverTop + stackHeight + frontCoverHeight;
+        Vector3 spineScale = spine.transform.localScale;
+        spineScale.y = frontCoverTop - backCoverBottom;
+        spine.transform.localScale = spineScale;
+
+        Vector3 spinePosition = closedSpinePosition;
+        spinePosition.y = backCoverBottom + spineScale.y / 2f;
+        closedSpinePosition = spinePosition;
+        ApplyBookPose();
+    }
+
+    /*
+    Instead of depending on setting needed reference points
+    from the inspector via serialized public `GameObject`
+    fields, set them based on name of child components
+
+    also initialize input
+    */
+    private void Initialize() {
+        if (initalized && leaves != null) { return; }
+        initalized = false;
+
+        for (int i = 0; i < transform.childCount; i++) {
+            GameObject child = transform.GetChild(i).gameObject;
+            switch (child.name) {
+                case PsalterComponent.Spine: {
+                    spine = child;
+                    break;
+                }
+                case PsalterComponent.BackCover: {
+                    backCover = child;
+                    break;
+                }
+                case PsalterComponent.FrontCoverPivot: {
+                    frontCoverPivot = child;
+                    break;
+                }
+                case PsalterComponent.LeafSpawnRef: {
+                    leafSpawnRef = child;
+                    break;
+                }
+                
+            }
+        }
+        // FrontCover is nested beneath its hinge, not beneath the root
+        // A general solution would require a full recursive search
+        if (frontCoverPivot != null) {
+            Transform cover = frontCoverPivot.transform.Find(PsalterComponent.FrontCover);
+            if (cover != null) {
+                frontCover = cover.gameObject;
+                frontCoverCanvas = cover.Find(PsalterComponent.FrontCoverCanvas).GetComponent<Canvas>();
+            }
+        }
+
+        if (spine == null || backCover == null || frontCoverPivot == null || frontCover == null || frontCoverCanvas == null || leafSpawnRef == null || leafPrefab == null) {
+            Debug.LogError("Psalter: Missing a required child or leaf prefab.", this);
+            return;
+        }
+
+        leaves = new List<Leaf>();
+        leafPivots = new List<Transform>();
+        closedSpinePosition = spine.transform.localPosition;
+        closedFrontCoverPivotPosition = frontCoverPivot.transform.localPosition;
+        isOpen = false;
+        animInProgress = false;
+        // Setup and enable input action(s)
+        openAction.action.Enable();
+        openAction.action.performed += (ctx) => { Open(openAnimDuration, () => {}); };
+        closeAction.action.Enable();
+        closeAction.action.performed += (ctx) => { Close(closeAnimDuration, () => {}); };
+        nextPageAction.action.Enable();
+        nextPageAction.action.performed += (ctx) => { NextPage(nextPageAnimDuration, () => {}); };
+        previousPageAction.action.Enable();
+        previousPageAction.action.performed += (ctx) => { PreviousPage(previousPageAnimDuration, () => {}); };
+        // Finish and update thickness
+        initalized = true;
+        UpdateBookThickness();
+    }
+
+    private void SetOpenAmount(float amount) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+
+        openAmount = Mathf.Clamp01(amount);
+        ApplyBookPose();
+    }
+
+    // Use `SetTurnedLeafCount` to commit turn
+    private void SetTopLeafRotateAmount(float amount) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+        if (turnedLeafCount >= leaves.Count) { return; }
+
+        topLeafRotateAmount = Mathf.Clamp01(amount);
+        ApplyBookPose();
+    }
+
+    private void SetTurnedLeafCount(int count) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+        // The highest-index leaf is the first one seen when opened
+        count = Mathf.Clamp(count, 0, leaves.Count);
+        if (count != turnedLeafCount) { topLeafRotateAmount = 0f; }
+        turnedLeafCount = count;
+        ApplyBookPose();
+    }
+
+    // turn to left => direction = true
+    // turn to right => direction = false
+    private IEnumerator AnimateTopLeafFlip(float duration, bool direction, Action callback) {
+        if (!isOpen) { yield break; }
+        if (!direction && turnedLeafCount == 0) { yield break; }
+        if (direction && turnedLeafCount >= leaves.Count) { yield break; }
+        if (animInProgress) { yield break; }
+        if (leaves.Count == 0) { yield break; }
+
+        // When turning right, make the previously turned leaf the active leaf before animating
+        if (!direction) {
+            SetTurnedLeafCount(turnedLeafCount - 1);
+            SetTopLeafRotateAmount(1f);
+        }
+
+        float timeElapsed = 0;
+        float start = (direction) ? 0f : 1f;
+        float end = (direction) ? 1f : 0f;
+        animInProgress = true;
+        while (timeElapsed < duration) {
+            float amt = Mathf.Lerp(
+                start, end, timeElapsed / duration
+            );
+            SetTopLeafRotateAmount(amt);
+            timeElapsed += Time.deltaTime;
+
+            yield return null;
+        }
+
+        SetTopLeafRotateAmount(end);
+
+        // When turning left, commit the turn after
+        if (direction) { SetTurnedLeafCount(turnedLeafCount + 1); }
+        animInProgress = false;
+        callback();
+    }
+
+    private IEnumerator AnimateFrontCoverFlip(float duration, bool direction, Action callback) {
+        if (direction && isOpen) { yield break; }
+        if (!direction && !isOpen) { yield break; }
+        if (animInProgress) { yield break; }
+        float timeElapsed = 0;
+        float start = (direction) ? 0f : 1;
+        float end = (direction) ? 1f : 0f;
+        animInProgress = true;
+        while (timeElapsed < duration) {
+            float amt = Mathf.Lerp(start, end, timeElapsed / duration);
+            SetOpenAmount(amt);
+            timeElapsed += Time.deltaTime;
+
+            yield return null;
+        }
+        SetOpenAmount(end);
+        animInProgress = false;
+        callback();
+    }
+    
+    ////////////// Public endpoints
+    public void SetFrontCoverContent(FrontCoverContent content) {
+        Canvas c = frontCoverCanvas;
+        foreach (Transform child in c.transform) {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+        FrontCoverLayout r = Instantiate(frontCoverLayoutPrefab, c.transform).GetComponent<FrontCoverLayout>();
+        r.SetContent(content);
+    }
+    
+    // Create a new leaf on top of the stack
+    public void CreateLeaf(LeafContentBase front, LeafContentBase back) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+
+        float leafHeight = leafPrefab.transform.localScale.y;
+        float backCoverTop = backCover.transform.localPosition.y + backCover.transform.localScale.y / 2f;
+
+        // Existing leaves determine the height of the new leaf's center
+        int leafIndex = leaves.Count;
+        float stackHeight = leafIndex * leafHeight;
+        float leafCenterY = backCoverTop + stackHeight + leafHeight / 2f;
+        
+        int frontPageNum = 2 * leaves.Count + 1;
+        int backPageNum = 2 * leaves.Count + 2;
+
+        GameObject newPivot = new GameObject($"LeafPivot{leafIndex}");
+        newPivot.transform.SetParent(transform, false);
+        Vector3 pivotPosition = closedFrontCoverPivotPosition;
+        pivotPosition.y = leafCenterY;
+        newPivot.transform.localPosition = pivotPosition;
+
+        // `LeafSpawnRef` gives leaf's center in Psalter's local space
+        Vector3 spawnPosition = leafSpawnRef.transform.localPosition;
+        spawnPosition.y = leafCenterY;
+        leafSpawnRef.transform.localPosition = spawnPosition;
+
+        GameObject spawnedLeaf = Instantiate(leafPrefab, newPivot.transform, false);
+        spawnedLeaf.transform.localPosition = spawnPosition - pivotPosition;
+        
+        Leaf l = spawnedLeaf.GetComponent<Leaf>();
+        l.SetFrontContent(front);
+        l.SetBackContent(back);
+        l.SetFrontPageNumber(frontPageNum);
+        l.SetBackPageNumber(backPageNum);
+
+        /*
+        Appending adds a leaf at the top of the closed stack. If some
+        leaves have already been turned, the new leaf precedes them, so
+        include it in the turned stack without changing their identities
+        */
+        if (turnedLeafCount > 0) { turnedLeafCount++; }
+        else { topLeafRotateAmount = 0f; }
+        leaves.Add(l);
+        leafPivots.Add(newPivot.transform);
+        UpdateBookThickness();
+    }
+
+    public Leaf GetLeaf(int stack_index) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (stack_index < 0 || stack_index > leaves.Count - 1) { throw new System.ArgumentException("Invalid 'stack_index'"); }
+        return leaves[stack_index];
+    }
+
+    public void UpdateLeaf(int stack_index, LeafContentBase front, LeafContentBase back) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (stack_index < 0 || stack_index > leaves.Count - 1) { throw new System.ArgumentException("Invalid 'stack_index'"); }
+        int frontPageNum = 2 * leaves.Count + 1;
+        int backPageNum = 2 * leaves.Count + 2;
+        leaves[stack_index].SetFrontContent(front);
+        leaves[stack_index].SetBackContent(back);
+        leaves[stack_index].SetFrontPageNumber(frontPageNum);
+        leaves[stack_index].SetBackPageNumber(backPageNum);
+    }
+
+    // Remove a leaf by its zero-based index in the closed stack
+    public void RemoveLeaf(int stack_index) {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+        if (stack_index < 0 || stack_index >= leaves.Count) {
+            Debug.LogWarning($"RemoveLeaf: Invalid stack index {stack_index}.", this);
+            return;
+        }
+
+        int topLeafIndex = leaves.Count - turnedLeafCount - 1;
+        if (stack_index > topLeafIndex) { turnedLeafCount--; }
+        else if (stack_index == topLeafIndex) { topLeafRotateAmount = 0f; }
+
+        // Destroy the pivot
+        GameObject removedPivot = leafPivots[stack_index].gameObject;
+        removedPivot.SetActive(false);
+        Destroy(removedPivot);
+        leaves.RemoveAt(stack_index);
+        leafPivots.RemoveAt(stack_index);
+
+        // Update pivot names
+        for (int i = stack_index; i < leafPivots.Count; i++) {
+            leafPivots[i].name = $"LeafPivot{i}";
+        }
+
+        // Update page numbers; is this right?
+        for (int i = 0; i < leaves.Count; i++) {
+            leaves[i].SetFrontPageNumber(leaves.Count - i - 1);
+            leaves[i].SetBackPageNumber(leaves.Count - i);
+        }
+
+        // Keep the spawn reference at the top leaf's closed height
+        // If the stack is empty, keep at the first leaf's spawn height 
+        float leafHeight = leafPrefab.transform.localScale.y;
+        float backCoverTop = backCover.transform.localPosition.y + backCover.transform.localScale.y / 2f;
+        Vector3 spawnPosition = leafSpawnRef.transform.localPosition;
+        spawnPosition.y = backCoverTop + (Mathf.Max(0, leaves.Count - 1) + 0.5f) * leafHeight;
+        leafSpawnRef.transform.localPosition = spawnPosition;
+
+        UpdateBookThickness();
+    }
+    // Open the Psalter's front cover
+    public void Open(float duration, Action onAnimComplete) { StartCoroutine(AnimateFrontCoverFlip(duration, true, onAnimComplete)); }
+    // Close the Psalter's front cover
+    public void Close(float duration, Action onAnimComplete) { StartCoroutine(AnimateFrontCoverFlip(duration, false, onAnimComplete)); }
+    // Turn to next page
+    public void NextPage(float duration, Action onAnimComplete) { StartCoroutine(AnimateTopLeafFlip(duration, true, onAnimComplete)); }
+    // Return to previous page
+    public void PreviousPage(float duration, Action onAnimComplete) { StartCoroutine(AnimateTopLeafFlip(duration, false, onAnimComplete)); }
+    
+    // MonoBehavior specifics
+    void Awake() {
+        Initialize();  
+    }
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start() {
+        if (!initalized || leaves == null) { Initialize(); }
+        if (!initalized) { return; }
+
+        // testing and example leaf creation 
+        
+        // SetFrontCoverContent(new FrontCoverContent{title = "Psalter", subtitle = "Book of Miracles"});
+        // CreateLeaf(new FirstLeafContent{title = "First Page",
+        //                                mainText = "First page can't really hold anything, we require a spread of 2 leaves to display a miracle",
+        //                                footerText = "Some footer text"
+        //                                }, new LeafInfoContent{
+        //                                title = "Second Page",
+        //                                subtitle = "second page",
+        //                                mainText = "the second page",
+        //                                footerText = "Some footer text"});
+        
+    }
+
+    // Update is called once per frame
+    void Update() {}
+}
