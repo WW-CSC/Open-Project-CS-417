@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace Venatio
 {
@@ -16,13 +17,18 @@ namespace Venatio
         public string fingerLayer = "Fingertip";
         public string mechanismLayer = "Mechanism";
 
+        [Tooltip("The left hand's interactors (Near-Far Interactor, Direct Interactor...). While any of them holds something, the fingertip is off, so carrying the charger to the gun pokes nothing.")]
+        public XRBaseInteractor[] sameHandInteractors;
+
         Rigidbody rb;
+        Collider[] cols;
 
         void Awake()
         {
             rb = GetComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.interpolation = RigidbodyInterpolation.Interpolate;
+            cols = GetComponentsInChildren<Collider>(true);
 
             int f = LayerMask.NameToLayer(fingerLayer);
             int m = LayerMask.NameToLayer(mechanismLayer);
@@ -37,6 +43,11 @@ namespace Venatio
 
         void FixedUpdate()
         {
+            bool busy = false;
+            if (sameHandInteractors != null)
+                foreach (var it in sameHandInteractors) if (it != null && it.hasSelection) busy = true;
+            foreach (var c in cols) if (c != null) c.enabled = !busy;
+
             if (hand == null) return;
             rb.MovePosition(hand.TransformPoint(localOffset));
             rb.MoveRotation(hand.rotation);

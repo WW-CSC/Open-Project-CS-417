@@ -261,11 +261,11 @@ MonoBehaviour:
   fallbackTone: 2
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: 3099cbf6ca85a5f4f88d1df210a62ca0, type: 3}
   voiceScript: The plug is in.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -273,7 +273,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &429642667495355284
 GameObject:
   m_ObjectHideFlags: 0
@@ -414,7 +414,6 @@ GameObject:
   m_Component:
   - component: {fileID: 3090799274670775583}
   - component: {fileID: 5501599095429734223}
-  - component: {fileID: 1311479342294675943}
   m_Layer: 0
   m_Name: Muzzle
   m_TagString: Untagged
@@ -458,34 +457,6 @@ MonoBehaviour:
   worldDirection: {x: 0, y: 1, z: 0}
   triggerValue: 45
   resetValue: 70
-  reference: {fileID: 0}
-  requireHeld: {fileID: 5164741626656323145}
-  fx: {fileID: 0}
-  fxReset: {fileID: 0}
-  onTilt:
-    m_PersistentCalls:
-      m_Calls: []
-  onReset:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &1311479342294675943
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 933781090782461483}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a84c14e0c6cd0248a18b1306a027ada, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.TiltVerb
-  verbName: Raise muzzle
-  mode: 0
-  localAxis: {x: 0, y: 0, z: 1}
-  worldDirection: {x: 0, y: 1, z: 0}
-  triggerValue: 50
-  resetValue: 75
   reference: {fileID: 0}
   requireHeld: {fileID: 5164741626656323145}
   fx: {fileID: 0}
@@ -852,11 +823,11 @@ MonoBehaviour:
   fallbackTone: 7
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -913,12 +884,12 @@ MonoBehaviour:
   clips: []
   fallbackTone: 2
   volume: 0.8
-  pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  pitch: {x: 0.6, y: 0.7}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -975,12 +946,12 @@ MonoBehaviour:
   clips: []
   fallbackTone: 1
   volume: 0.8
-  pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  pitch: {x: 1, y: 1}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -5964,11 +5935,11 @@ MonoBehaviour:
   fallbackTone: 8
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 5649344883122341368}
   ease: {fileID: 0}
@@ -6296,11 +6267,11 @@ MonoBehaviour:
   fallbackTone: 1
   volume: 0.8
   pitch: {x: 0.7, y: 0.75}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -6417,11 +6388,11 @@ MonoBehaviour:
   fallbackTone: 1
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -6652,12 +6623,12 @@ MonoBehaviour:
   clips: []
   fallbackTone: 1
   volume: 0.8
-  pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  pitch: {x: 1.8, y: 2}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -6712,8 +6683,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.EasePunch
   target: {fileID: 0}
-  offset: {x: 0, y: 0.01, z: -0.04}
-  euler: {x: -14, y: 0, z: 0}
+  offset: {x: 0, y: 0.01, z: 0.04}
+  euler: {x: 14, y: 0, z: 0}
   duration: 0.28
   curve:
     serializedVersion: 2
@@ -12411,11 +12382,11 @@ MonoBehaviour:
   fallbackTone: 1
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -12671,11 +12642,11 @@ MonoBehaviour:
   fallbackTone: 9
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: 8b4c8e833380615458c9123d6ac839fe, type: 3}
   voiceScript: Point it at heaven.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -12683,7 +12654,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &4491042902102291806
 GameObject:
   m_ObjectHideFlags: 0
@@ -12732,12 +12703,12 @@ MonoBehaviour:
   clips: []
   fallbackTone: 2
   volume: 0.8
-  pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  pitch: {x: 0.6, y: 0.7}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: 1dfa8f2a0cf1dad449096787080bebf0, type: 3}
   voiceScript: Full.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -12745,7 +12716,91 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
+--- !u!1 &4498814354334214420
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5193702862189741405}
+  - component: {fileID: 5294813282392016294}
+  m_Layer: 0
+  m_Name: Frizzen Button
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5193702862189741405
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4498814354334214420}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7585154930291412725}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5294813282392016294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4498814354334214420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 666adfd9d05d44048ac54e147fa1866f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.PropVerb
+  verbName: Use
+  source: 1
+  prop: {fileID: 0}
+  button:
+    m_Name: Button
+    m_Type: 1
+    m_ExpectedControlType: 
+    m_Id: 3b583212-8636-47ed-a328-8ee11db00167
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 9bb9ac0a-26a7-4e98-b57a-a1dc5d94cf63
+      m_Path: <XRController>{LeftHand}/{PrimaryButton}
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Button
+      m_Flags: 0
+    m_Flags: 0
+    m_Priority: 0
+  fx: {fileID: 0}
+  onUse:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7060831802936421136}
+        m_TargetAssemblyTypeName: Venatio.PokeToggle, Assembly-CSharp
+        m_MethodName: Poke
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onRelease:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &4690272751351288035
 GameObject:
   m_ObjectHideFlags: 0
@@ -12795,11 +12850,11 @@ MonoBehaviour:
   fallbackTone: 1
   volume: 0.8
   pitch: {x: 0.5, y: 0.55}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: 2b9112fd6f7bffd49b5bfc4a7931a9e5, type: 3}
   voiceScript: Empty.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -12807,7 +12862,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &4695906665532096619
 GameObject:
   m_ObjectHideFlags: 0
@@ -13127,11 +13182,11 @@ MonoBehaviour:
   fallbackTone: 4
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: f38b9d9ee2ef5984698a58a12d762849, type: 3}
   voiceScript: Close the pan.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -13139,7 +13194,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &5213384529318913914
 GameObject:
   m_ObjectHideFlags: 0
@@ -13525,7 +13580,7 @@ MonoBehaviour:
     m_SingletonActionBindings:
     - m_Name: 
       m_Id: 419bec6c-e554-4ad4-bca0-6f05fbceca85
-      m_Path: <XRController>/{PrimaryButton}
+      m_Path: <XRController>{RightHand}/{PrimaryButton}
       m_Interactions: 
       m_Processors: 
       m_Groups: 
@@ -13859,11 +13914,11 @@ MonoBehaviour:
   fallbackTone: 9
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -14151,7 +14206,7 @@ MonoBehaviour:
     m_SingletonActionBindings:
     - m_Name: 
       m_Id: b4235bed-2b53-4ab9-80a3-238c204a366b
-      m_Path: <XRController>/{SecondaryButton}
+      m_Path: <XRController>{RightHand}/{SecondaryButton}
       m_Interactions: 
       m_Processors: 
       m_Groups: 
@@ -14162,7 +14217,19 @@ MonoBehaviour:
   fx: {fileID: 0}
   onUse:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1136633128939065478}
+        m_TargetAssemblyTypeName: Venatio.PokeToggle, Assembly-CSharp
+        m_MethodName: Poke
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onRelease:
     m_PersistentCalls:
       m_Calls: []
@@ -14271,7 +14338,7 @@ GameObject:
   - component: {fileID: 7890997250149026790}
   - component: {fileID: 2617298152675628960}
   - component: {fileID: 4805801707825060558}
-  - component: {fileID: 4108037433218627898}
+  - component: {fileID: 1136633128939065478}
   m_Layer: 3
   m_Name: Left_Lever_geo
   m_TagString: Untagged
@@ -14467,7 +14534,7 @@ MonoBehaviour:
   onReset:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4108037433218627898
+--- !u!114 &1136633128939065478
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -14476,12 +14543,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 6762693339888845504}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7e315117ef2079438a39e4d187f34c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 51a5954a73def6846ab9ea5f3694cfdd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.StillUntilTouched
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.PokeToggle
+  kind: 0
+  touchable: 0
+  openAmount: 0
+  moveTime: 0.15
+  holdOpen: 0.1
+  cooldown: 0.4
   fingerLayer: Fingertip
-  wakeMargin: 0.03
-  sleepAfter: 0.4
+  touchMargin: 0.01
 --- !u!1 &6765763046497878305
 GameObject:
   m_ObjectHideFlags: 0
@@ -14531,11 +14603,11 @@ MonoBehaviour:
   fallbackTone: 9
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: f338b7a303abf4b4282b12f8ebdc1ff6, type: 3}
   voiceScript: The cap is open.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -14543,7 +14615,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &6797241367738170003
 GameObject:
   m_ObjectHideFlags: 0
@@ -14794,7 +14866,7 @@ Transform:
   m_GameObject: {fileID: 7063951627721561167}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.12011719, y: 0, z: 0.45947266}
+  m_LocalPosition: {x: -0.12011719, y: -0.165, z: 0.347}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14810,6 +14882,7 @@ Transform:
   - {fileID: 4858535899571390753}
   - {fileID: 1920845669203267450}
   - {fileID: 4801813206115698419}
+  - {fileID: 5193702862189741405}
   m_Father: {fileID: 4836742432415397683}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &7016676514861247728
@@ -15027,7 +15100,7 @@ MonoBehaviour:
   buttLid: {fileID: 6078670167383364089}
   trigger: {fileID: 1574104653999873891}
   halfCockButton: {fileID: 3285687973815954744}
-  leverButton: {fileID: 1677169615762720891}
+  leverButton: {fileID: 0}
   buttZone: {fileID: 8968182010177030779}
   foreZone: {fileID: 8321221341932410406}
   bayonetSocket: {fileID: 8334657910563009063}
@@ -15133,7 +15206,7 @@ GameObject:
   - component: {fileID: 9110612354417915045}
   - component: {fileID: 6699908012624569470}
   - component: {fileID: 2712645535010760988}
-  - component: {fileID: 1777198602112390645}
+  - component: {fileID: 7060831802936421136}
   m_Layer: 3
   m_Name: Frizzer_geo
   m_TagString: Untagged
@@ -15314,7 +15387,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.TiltVerb
   verbName: Open frizzen
-  mode: 0
+  mode: 1
   localAxis: {x: 0, y: 1, z: 0}
   worldDirection: {x: 0, y: -1, z: 0}
   triggerValue: 35
@@ -15329,7 +15402,7 @@ MonoBehaviour:
   onReset:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &1777198602112390645
+--- !u!114 &7060831802936421136
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -15338,12 +15411,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 7103540566761469383}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7e315117ef2079438a39e4d187f34c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 51a5954a73def6846ab9ea5f3694cfdd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.StillUntilTouched
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.PokeToggle
+  kind: 1
+  touchable: 0
+  openAmount: 0
+  moveTime: 0.15
+  holdOpen: 0.1
+  cooldown: 0.4
   fingerLayer: Fingertip
-  wakeMargin: 0.03
-  sleepAfter: 0.4
+  touchMargin: 0.01
 --- !u!1 &7133450984072082573
 GameObject:
   m_ObjectHideFlags: 0
@@ -15794,7 +15872,7 @@ MonoBehaviour:
   alwaysBlessed: 0
   minSpeed: 0
   cooldown: 0.4
-  fx: {fileID: 274359259689680718}
+  fx: {fileID: 0}
   fxBlessed: {fileID: 0}
   fxUnblessed: {fileID: 0}
   onHit:
@@ -15998,7 +16076,7 @@ GameObject:
   - component: {fileID: 8154665980077337256}
   - component: {fileID: 2469935904215620978}
   - component: {fileID: 6078670167383364089}
-  - component: {fileID: 3771496839255752501}
+  - component: {fileID: 851988946310823262}
   m_Layer: 3
   m_Name: BaseBtm_geo
   m_TagString: Untagged
@@ -16257,7 +16335,7 @@ MonoBehaviour:
   onReset:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3771496839255752501
+--- !u!114 &851988946310823262
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -16266,12 +16344,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 7828482444825947024}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7e315117ef2079438a39e4d187f34c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 51a5954a73def6846ab9ea5f3694cfdd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.StillUntilTouched
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.PokeToggle
+  kind: 1
+  touchable: 1
+  openAmount: 0
+  moveTime: 0.15
+  holdOpen: 0.1
+  cooldown: 0.4
   fingerLayer: Fingertip
-  wakeMargin: 0.03
-  sleepAfter: 0.4
+  touchMargin: 0.01
 --- !u!1 &7993862857075072727
 GameObject:
   m_ObjectHideFlags: 0
@@ -16287,7 +16370,7 @@ GameObject:
   - component: {fileID: 8834373958559523315}
   - component: {fileID: 2756361510733024956}
   - component: {fileID: 8994366548046648451}
-  - component: {fileID: 9026023378565495823}
+  - component: {fileID: 2626366764157148256}
   m_Layer: 3
   m_Name: Fore Cap
   m_TagString: Untagged
@@ -16428,7 +16511,7 @@ HingeJoint:
   m_ConnectedBody: {fileID: 7016676514861247728}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 1.0000002, z: 0}
-  m_Axis: {x: 0, y: 1, z: 0}
+  m_Axis: {x: 1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
   m_UseSpring: 0
@@ -16484,7 +16567,7 @@ MonoBehaviour:
   onReset:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &9026023378565495823
+--- !u!114 &2626366764157148256
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -16493,12 +16576,17 @@ MonoBehaviour:
   m_GameObject: {fileID: 7993862857075072727}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7e315117ef2079438a39e4d187f34c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 51a5954a73def6846ab9ea5f3694cfdd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.StillUntilTouched
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.PokeToggle
+  kind: 1
+  touchable: 1
+  openAmount: 0
+  moveTime: 0.15
+  holdOpen: 0.1
+  cooldown: 0.4
   fingerLayer: Fingertip
-  wakeMargin: 0.03
-  sleepAfter: 0.4
+  touchMargin: 0.01
 --- !u!1 &8024207449083087327
 GameObject:
   m_ObjectHideFlags: 0
@@ -16548,11 +16636,11 @@ MonoBehaviour:
   fallbackTone: 7
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: c5dd9de536899fd48ac1ab8afe588907, type: 3}
   voiceScript: Open the butt first.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -16560,7 +16648,7 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5
 --- !u!1 &8122089091235649604
 GameObject:
   m_ObjectHideFlags: 0
@@ -16610,11 +16698,11 @@ MonoBehaviour:
   fallbackTone: 6
   volume: 0.8
   pitch: {x: 0.7, y: 0.75}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
   voiceLine: {fileID: 0}
   voiceScript: 
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -17063,11 +17151,11 @@ MonoBehaviour:
   fallbackTone: 2
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
-  output: {fileID: 0}
+  output: {fileID: 864582778445212021, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   mixerGroup: Weapons
-  voiceLine: {fileID: 0}
+  voiceLine: {fileID: 8300000, guid: 0c8245a9b9c08ea45b47f6e99c1b6aeb, type: 3}
   voiceScript: Already charged.
-  voiceOutput: {fileID: 0}
+  voiceOutput: {fileID: 4053710242021606128, guid: 514a472bca422ed419f4b3efb24b96b6, type: 2}
   voiceCooldown: 20
   particles: {fileID: 0}
   ease: {fileID: 0}
@@ -17075,4 +17163,4 @@ MonoBehaviour:
   animatorTrigger: 
   flash: {fileID: 0}
   flashTime: 0.08
-  cooldown: 0.05
+  cooldown: 5

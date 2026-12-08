@@ -61,6 +61,7 @@ namespace Venatio
         {
             if (Time.time < nextPlay) return;
             nextPlay = Time.time + cooldown;
+            Debug.Log("Feedback played: " + name, this);
 
             AudioClip clip = (clips != null && clips.Length > 0) ? clips[Random.Range(0, clips.Length)] : ToneClip(fallbackTone);
             if (clip != null) OneShot(clip, transform.position, volume, Random.Range(pitch.x, pitch.y), output, 1f);
