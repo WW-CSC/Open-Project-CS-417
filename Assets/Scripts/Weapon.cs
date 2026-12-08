@@ -16,7 +16,7 @@ public class Weapon : MonoBehaviour
     public float bonusDamage = 0f;
 
     [Header("Ammo")]
-    public string ammoResource = "Bullets";
+    public string ammoResource = "Shot";
     public int ammoPerShot = 1;
 
 
