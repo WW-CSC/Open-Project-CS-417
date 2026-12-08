@@ -1,0 +1,145 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+public class Mob : MonoBehaviour
+{
+    public float maxHealth = 30f;
+    public float health;
+    public float speed = 1.5f;
+    public float damage = 5f;
+    public float attackInterval = 2f;
+    public float attackCooldown;
+    public float distanceToTarget;
+
+
+    [Header("References")]
+    public Transform target;
+    private NavMeshAgent agent;
+    public float attackRange = 2f;
+
+    [Header("Patrol Settings")]
+    public Transform[] waypoints;
+    public float waypointThreshold = 0.5f;
+    private int currentWaypointIndex = 0;
+    private bool isPatrolling = false;
+
+    [Header("Animation")]
+    public Animator animator;
+    public float animationBlend = 4f;
+
+    Vector3 healthBarFullScale;
+    bool dead;
+    float vert;
+
+    void Start()
+    {
+        health = maxHealth;
+        agent = GetComponent<NavMeshAgent>();
+        agent.speed = speed;
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null) animator.applyRootMotion = false;
+        if (!agent.isOnNavMesh)
+        {
+            if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5.0f, agent.areaMask))
+            {
+                agent.Warp(hit.position);
+            }
+            else
+            {
+                Debug.LogWarning($"{name} is NOT on a baked NavMesh! Check your NavMesh bake and Agent Area Mask.", this);
+                return;
+            }
+        }
+        if (waypoints != null && waypoints.Length > 0 && target == null)
+        {
+            StartPatrol(waypoints);
+        }
+    }
+
+    protected virtual void Update()
+    {
+        if (dead || !agent.isOnNavMesh) return;
+        bool moving = false;
+        if (isPatrolling)
+        {
+            UpdatePatrol();
+            Animate(moving);
+            return;
+        }
+        if (target != null)
+        {
+            agent.SetDestination(target.position);
+        }
+        Vector3 toGoal = transform.position - target.position;
+        distanceToTarget = toGoal.magnitude;
+
+        if (distanceToTarget > 0.01f)
+            {
+                if (distanceToTarget <= attackRange)
+                {
+                    TryAttack();
+                }
+            }
+
+
+        Animate(moving);
+    }
+    private void UpdatePatrol()
+    {
+        if (waypoints == null || waypoints.Length == 0) return;
+
+        Transform currentPoint = waypoints[currentWaypointIndex];
+        agent.SetDestination(currentPoint.position);
+
+        if (!agent.pathPending && agent.remainingDistance <= waypointThreshold)
+        {
+            currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
+        }
+    }
+    public void StartPatrol(Transform[] trackWaypoints)
+    {
+        waypoints = trackWaypoints;
+        currentWaypointIndex = 0;
+        isPatrolling = true;
+    }
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+        isPatrolling = false;
+    }
+
+    void Animate(bool moving)
+    {
+        if (animator == null) return;
+        vert = Mathf.MoveTowards(vert, moving ? 1f : 0f, animationBlend * Time.deltaTime);
+        //animator.SetFloat("Vert", vert);
+        //animator.SetFloat("State", 0f);
+    }
+
+    void TryAttack()
+    {
+        attackCooldown -= Time.deltaTime;
+        if (attackCooldown <= 0f)
+        {
+            if (target.TryGetComponent<Player>(out var player))
+            {
+                player.TakeDamage(damage);
+            }
+            attackCooldown = attackInterval;
+        }
+    }
+
+    public void TakeDamage(float amount)
+    {
+        if (dead) return;
+        health -= amount;
+        if (health <= 0f) Die();
+    }
+
+    void Die()
+    {
+        dead = true;
+        Destroy(gameObject);
+    }
+
+}
