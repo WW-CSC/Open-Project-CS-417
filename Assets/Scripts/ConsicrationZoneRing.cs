@@ -38,18 +38,11 @@ public class ConsicrationZoneRing : MonoBehaviour
         lineRenderer.endWidth = lineWidth;
 
         // Create an unlit/emissive material instance so it glows in VR without affecting other objects
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Color");
+        Shader shader = Shader.Find("Sprites/Defualt");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particales/Unlit");
 
         ringMaterial = new Material(shader);
-        if (ringMaterial.HasProperty("_Surface"))
-        {
-            ringMaterial.SetFloat("_Surface", 1f); // 0 = Opaque, 1 = Transparent
-            ringMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            ringMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            ringMaterial.SetInt("_ZWrite", 0);
-            ringMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-        }
+        ringMaterial.color = Color.white;
         lineRenderer.material = ringMaterial;
     }
 
@@ -76,16 +69,19 @@ public class ConsicrationZoneRing : MonoBehaviour
     private void ApplyGlowColor(Color baseColor)
     {
         // Multiplying by emissionIntensity triggers HDR glow when URP Bloom is enabled
-        Color hdrColor = baseColor * emissionIntensity;
-        hdrColor.a = baseColor.a;
+        Color glowColor = new Color(
+            baseColor.r * emissionIntensity,
+            baseColor.g * emissionIntensity,
+            baseColor.b * emissionIntensity,
+            baseColor.a
+            );
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new GradientColorKey[] { new GradientColorKey(glowColor, 0f), new GradientColorKey(glowColor, 1f)},
+                new GradientAlphaKey[] { new GradientAlphaKey(baseColor.a, 0f), new GradientAlphaKey(baseColor.a, 1f)}
+            );
+        lineRenderer.colorGradient = gradient;
 
-        lineRenderer.startColor = baseColor;
-        lineRenderer.endColor = baseColor;
-
-        if (ringMaterial.HasProperty("_BaseColor"))
-            ringMaterial.SetColor("_BaseColor", hdrColor);
-        else
-            ringMaterial.color = hdrColor;
     }
 
     private void OnDestroy()
