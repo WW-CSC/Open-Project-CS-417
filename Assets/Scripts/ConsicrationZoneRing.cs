@@ -38,12 +38,22 @@ public class ConsicrationZoneRing : MonoBehaviour
         lineRenderer.endWidth = lineWidth;
 
         // Create an unlit/emissive material instance so it glows in VR without affecting other objects
-        Shader shader = Shader.Find("Sprites/Defualt");
-        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particales/Unlit");
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (shader == null) shader = Shader.Find("Unlit/Color");
 
-        ringMaterial = new Material(shader);
-        ringMaterial.color = Color.white;
-        lineRenderer.material = ringMaterial;
+        if (shader != null)
+        {
+            ringMaterial = new Material(shader);
+            ringMaterial.color = Color.white;
+            lineRenderer.sharedMaterial = ringMaterial;
+        }
+        else if (lineRenderer.sharedMaterial != null)
+        {
+            ringMaterial = new Material(lineRenderer.sharedMaterial);
+            ringMaterial.color = Color.white;
+            lineRenderer.sharedMaterial = ringMaterial;
+        }
     }
 
     private void DrawCircle()
@@ -68,20 +78,22 @@ public class ConsicrationZoneRing : MonoBehaviour
 
     private void ApplyGlowColor(Color baseColor)
     {
+        if (lineRenderer == null) return;
+
         // Multiplying by emissionIntensity triggers HDR glow when URP Bloom is enabled
         Color glowColor = new Color(
             baseColor.r * emissionIntensity,
             baseColor.g * emissionIntensity,
             baseColor.b * emissionIntensity,
             baseColor.a
-            );
+        );
+
         Gradient gradient = new Gradient();
         gradient.SetKeys(
-            new GradientColorKey[] { new GradientColorKey(glowColor, 0f), new GradientColorKey(glowColor, 1f)},
-                new GradientAlphaKey[] { new GradientAlphaKey(baseColor.a, 0f), new GradientAlphaKey(baseColor.a, 1f)}
-            );
+            new GradientColorKey[] { new GradientColorKey(glowColor, 0f), new GradientColorKey(glowColor, 1f) },
+            new GradientAlphaKey[] { new GradientAlphaKey(baseColor.a, 0f), new GradientAlphaKey(baseColor.a, 1f) }
+        );
         lineRenderer.colorGradient = gradient;
-
     }
 
     private void OnDestroy()
