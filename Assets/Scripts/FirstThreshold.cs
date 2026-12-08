@@ -7,7 +7,7 @@ public class FirstThreshold : MonoBehaviour
     {
         if (zombie == false)
         {
-            ThresholdManager.Complete("1");
+            ThresholdManager.Complete("3");
         }
     }
 }

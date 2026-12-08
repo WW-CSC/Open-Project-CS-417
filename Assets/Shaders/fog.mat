@@ -29,9 +29,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Density: 0.81
+    - _Density: 5
     - _LiftProgress: 0
-    - _Softness: 3.77
+    - _Softness: 4.12
     m_Colors:
     - _FogColor: {r: 0.7, g: 0.8, b: 0.85, a: 1}
     - _ScrollSpeed: {r: 0.05, g: 0.02, b: 0, a: 0}

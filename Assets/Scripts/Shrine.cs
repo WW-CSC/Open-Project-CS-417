@@ -21,7 +21,6 @@ public class Shrine : MonoBehaviour
     public UnityEvent onShrineActivated;
 
     private XRSimpleInteractable interactable;
-    private bool used = false;
 
     private void Awake()
     {
@@ -44,11 +43,10 @@ public class Shrine : MonoBehaviour
 
     private void OnShrineClicked(SelectEnterEventArgs args)
     {
-        if (used || targetWeapon == null) return;
-
-        used = true;
+        if (targetWeapon == null) return;
+        Debug.Log(targetWeapon.bonusDamage);
         targetWeapon.Bless(extraDamage);
-
+        Debug.Log(targetWeapon.bonusDamage);
         if (targetWeapon.TryGetComponent<Blessed>(out var glowController))
         {
             glowController.EnableGlow();
@@ -61,5 +59,7 @@ public class Shrine : MonoBehaviour
 
         if (!string.IsNullOrEmpty(thresholdId))
             ThresholdManager.Complete(thresholdId);
+        Debug.Log(targetWeapon.bonusDamage);
+
     }
 }

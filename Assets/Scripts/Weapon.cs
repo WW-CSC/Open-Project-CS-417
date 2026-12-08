@@ -32,7 +32,6 @@ public class Weapon : MonoBehaviour
     {
         myColliders = GetComponentsInChildren<Collider>();
         GetComponent<XRGrabInteractable>().activated.AddListener(_ => Fire());
-        if (messageLabel != null) messageLabel.text = "";
     }
 
     void Update()
@@ -42,10 +41,15 @@ public class Weapon : MonoBehaviour
 
     public void Bless(float extraDamage)
     {
-        if (isBlessed) return;
 
         isBlessed = true;
         bonusDamage = extraDamage;
+    }
+
+    public void Unbless()
+    {
+        isBlessed = false;
+        bonusDamage = 0f;
     }
 
     public void Fire()
@@ -62,7 +66,7 @@ public class Weapon : MonoBehaviour
         //}
 
         Projectile p = Instantiate(projectilePrefab, muzzle.position, muzzle.rotation);
-        p.damage = damage;
+        p.damage = (damage + bonusDamage);
 
         Collider pc = p.GetComponent<Collider>();
         foreach (Collider c in myColliders) Physics.IgnoreCollision(pc, c);
@@ -86,6 +90,4 @@ public class Weapon : MonoBehaviour
         messageLabel.text = "";
     }
 
-    [ContextMenu("Test: Fire")]
-    void TestFire() => Fire();
 }

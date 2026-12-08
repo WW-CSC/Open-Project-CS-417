@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2513227927837071725
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7140492647913933108}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7140492647913933108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2513227927837071725}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -63.492, y: 0, z: -13.549}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7267028125342233344}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7013601583914377539
 GameObject:
   m_ObjectHideFlags: 0
@@ -42,6 +73,7 @@ Transform:
   - {fileID: 6344079004074489191}
   - {fileID: 7316367490808418441}
   - {fileID: 5515674667674158797}
+  - {fileID: 7140492647913933108}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &4677868426765990419
@@ -92,6 +124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f58188672d79c544294b3fad9725d5a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CrateStopSpawner
+  completionId: Level1
   spawnerToStop: {fileID: 0}
   extraMobsToKill: []
   openOnPlayerTrigger: 0
@@ -333,6 +366,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Zombie
       objectReference: {fileID: 0}
+    - target: {fileID: 6360763437996127964, guid: 2477c7e641f6ee444a8c2dc39dc22b34, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 7140492647913933108}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
