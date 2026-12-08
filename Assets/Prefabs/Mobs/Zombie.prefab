@@ -2741,6 +2741,7 @@ GameObject:
   - component: {fileID: 1897579650807800770}
   - component: {fileID: 3958049350681318218}
   - component: {fileID: 6360763437996127964}
+  - component: {fileID: 4624963811420699454}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Mob
@@ -2885,15 +2886,40 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mob
   maxHealth: 30
   health: 0
-  speed: 3
+  speed: 1
   damage: 5
   attackInterval: 2
   attackCooldown: 0
   distanceToTarget: 0
   target: {fileID: 0}
   attackRange: 2
+  waypoints: []
+  waypointThreshold: 0.5
   animator: {fileID: 1897579650807800770}
   animationBlend: 0
+--- !u!136 &4624963811420699454
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300225710980952210}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2.3936424
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.6968212, z: 0}
 --- !u!1 &6374084299350020993
 GameObject:
   m_ObjectHideFlags: 0

@@ -57,11 +57,7 @@ public class ConsicrationObject : MonoBehaviour
     {
         CleanUpDestroyedEntities();
         UpdateObjectValue();
-        if(currentValue == maxValue)
-        {
-            if (!string.IsNullOrEmpty(thresholdId))
-                ThresholdManager.Complete(thresholdId);
-        }
+       
     }
 
     private void OnObjectSelected(SelectEnterEventArgs args)
@@ -102,7 +98,12 @@ public class ConsicrationObject : MonoBehaviour
             {
                 currentValue = maxValue;
                 if (!stayActiveAfterMax) isCompleted = true;
-                if (previousValue < maxValue) onWellRestored?.Invoke();
+                if (previousValue < maxValue)
+                {
+                    onWellRestored?.Invoke();
+                    if (!string.IsNullOrEmpty(thresholdId))
+                        ThresholdManager.Complete(thresholdId);
+                }
             }
         }
         else
@@ -115,6 +116,7 @@ public class ConsicrationObject : MonoBehaviour
         {
             onValueChanged?.Invoke(NormalizedValue);
         }
+        Debug.Log(currentValue);
     }
 
     public void RegisterMob(Collider mob) => mobsInZone.Add(mob);

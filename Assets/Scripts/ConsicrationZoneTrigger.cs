@@ -15,17 +15,23 @@ public class ConsicrationZoneTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag(mobTag))
+        Debug.Log(IsTagged(other, playerTag));
+        if (IsTagged(other, mobTag))
             wellController.RegisterMob(other);
-        else if (other.CompareTag(playerTag))
+        else if (IsTagged(other, playerTag))
             wellController.RegisterPlayer(other);
+        Debug.Log(wellController.IsPlayerInZone);
     }
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag(mobTag))
+        if (IsTagged(other, mobTag))
             wellController.UnregisterMob(other);
-        else if (other.CompareTag(playerTag))
+        else if (IsTagged(other, playerTag))
             wellController.UnregisterPlayer(other);
+    }
+    private bool IsTagged(Collider other, string targetTag)
+    {
+        return other.CompareTag(targetTag) ||other.transform.root.CompareTag(targetTag) || (other.transform.parent != null && other.transform.parent.CompareTag(targetTag));
     }
 }

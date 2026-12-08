@@ -1794,13 +1794,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedBoss
   maxHealth: 30
   health: 0
-  speed: 1.5
+  speed: 1
   damage: 5
   attackInterval: 2
   attackCooldown: 0
   distanceToTarget: 0
   target: {fileID: 0}
   attackRange: 2
+  waypoints: []
+  waypointThreshold: 0.5
   animator: {fileID: 0}
   animationBlend: 4
   idealMinDistance: 8
