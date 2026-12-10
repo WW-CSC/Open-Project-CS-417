@@ -33,18 +33,18 @@ public class Psalter : MonoBehaviour {
     private float topLeafRotateAmount = 0f;
     private Vector3 closedSpinePosition;
     private Vector3 closedFrontCoverPivotPosition;
-    private float appliedOpenAmount = -1f;
-    private int appliedTurnedLeafCount = -1;
-    private float appliedTopLeafRotateAmount = -1f;
     private bool animInProgress = false;
     private bool initialized = false;
 
 
     [SerializeField]
     private BaseMiracleDefinition[] testMiracles = Array.Empty<BaseMiracleDefinition>();
-    //+Z points out of the shield, +Y points up.
     [SerializeField] private Transform castOrigin;
+    // Assign XR player root and gameplay receiver
+    [SerializeField] private Transform playerEffectOrigin;
+    [SerializeField] private MiracleTarget playerTarget;
     private BaseMiracleEffect activeEffect;
+    public BaseMiracleEffect ActiveEffect => activeEffect && activeEffect.IsRunning ? activeEffect : null;
     [SerializeField] private TraceRecognizer traceRecognizer;
     private BaseMiracleDefinition pendingMiracle;
 
@@ -57,6 +57,7 @@ public class Psalter : MonoBehaviour {
     public InputActionReference nextPageAction;
     public InputActionReference previousPageAction;
     public InputActionReference castAction;
+    public InputActionReference cancelAction;
     public float openAnimDuration;
     public float closeAnimDuration;
     public float nextPageAnimDuration;
@@ -93,25 +94,20 @@ public class Psalter : MonoBehaviour {
         }
     }
 
-    // [ContextMenu("Cast Current Miracle (Play Mode)")]
-    // private void TestCastCurrentMiracle() {
-    //     if (Application.isPlaying) {
-    //         BaseMiracleDefinition miracle = GetCurrentMiracle();
-    //         if (miracle) { CastMiracle(miracle); }
-    //     }
-    // }
+    private void OnCancelPerformed(InputAction.CallbackContext ctx) {
+        CancelPendingGesture();
+        ClearActiveEffect();
+        
+    }
 
     private void ClearActiveEffect() {
-        if (activeEffect) {
-            activeEffect.gameObject.SetActive(false);
-            Destroy(activeEffect.gameObject);
-        }
+        if (activeEffect) { activeEffect.EndEffect(); }
         activeEffect = null;
     }
 
     private bool CastMiracle(BaseMiracleDefinition miracle) {
-        if (!miracle.effect || !miracle.effect.gameObject.activeSelf || !miracle.effect.enabled) {
-            Debug.LogWarning($"Psalter: {miracle.miracleName} needs an active, enabled effect prefab.", this);
+        if (!miracle || !miracle.effect || !miracle.effect.gameObject.activeSelf || !miracle.effect.enabled) {
+            Debug.LogWarning("Psalter: Miracle needs an active, enabled effect prefab.", this);
             return false;
         }
 
@@ -120,13 +116,18 @@ public class Psalter : MonoBehaviour {
             Debug.LogWarning("Psalter: Cast Origin is inactive.", this);
             return false;
         }
-        // The effect prefab is an instance, never shared runtime state on the asset.
-        BaseMiracleEffect effect = Instantiate(miracle.effect, origin, false);
-        effect.transform.localPosition = Vector3.zero;
-        effect.transform.localRotation = Quaternion.identity;
+        Transform playerOrigin = playerEffectOrigin ? playerEffectOrigin : (playerTarget ? playerTarget.transform : null);
+        var context = new MiracleCastContext(origin, playerOrigin, playerTarget);
+
+        // Instantiate in world space; the effect chooses whether and where to follow.
+        BaseMiracleEffect effect = Instantiate(miracle.effect, origin.position, origin.rotation);
+        if (!effect.Cast(context)) {
+            effect.EndEffect();
+            return false;
+        }
+        // Preserve the original one-active-effect policy after a successful cast
         ClearActiveEffect();
-        activeEffect = effect;
-        effect.Cast();
+        activeEffect = effect.IsRunning ? effect : null;
         Debug.Log($"Psalter: Cast {miracle.miracleName}.", this);
         return true;
     }
@@ -180,9 +181,6 @@ public class Psalter : MonoBehaviour {
 
         UpdateLeafPositions(coverRotation);
         isOpen = openAmount >= 1f;
-        appliedOpenAmount = openAmount;
-        appliedTurnedLeafCount = turnedLeafCount;
-        appliedTopLeafRotateAmount = topLeafRotateAmount;
     }
 
     // Update all leaf positions w.r.t the front cover's rotation and the current top unturned leaf's rotation amount
@@ -354,8 +352,8 @@ public class Psalter : MonoBehaviour {
         ApplyBookPose();
     }
 
-    // The top of the closed stack is the beginning of the book.
-    // Adding at the bottom lets AddMiracle append in reading order.
+    // The top of the closed stack is the beginning
+    // Adding at the bottom means AddMiracle can append in natural reading order
     private Leaf? CreateEmptyLeaf(bool atTop) {
         if (!initialized || leaves == null) { Initialize(); }
         if (!initialized) { return null; }
@@ -563,12 +561,6 @@ public class Psalter : MonoBehaviour {
         if (traceRecognizer) { traceRecognizer.Cancel(); }
     }
 
-    // Trusted compatibility endpoint for external callers that already validate gestures.
-    // public bool TryCastCurrentMiracle(MiracleGesture gesture) {
-    //     BaseMiracleDefinition? miracle = GetCurrentMiracle();
-    //     return miracle && miracle.gesture == gesture && CastMiracle(miracle);
-    // }
-
     public Leaf GetLeaf(int stack_index) {
         if (!initialized || leaves == null) { Initialize(); }
         if (stack_index < 0 || stack_index > leaves.Count - 1) { throw new System.ArgumentException("Invalid 'stack_index'"); }
@@ -578,7 +570,7 @@ public class Psalter : MonoBehaviour {
         if (!equipped) {
             enabled = false;
 
-            // Ensure the Psalter is closed when unequipped
+            // Psalter is closed when unequipped
             if (initialized) {
                 SetOpenAmount(0f);
             }
@@ -658,6 +650,7 @@ public class Psalter : MonoBehaviour {
         BindAction(nextPageAction, OnNextPagePerformed);
         BindAction(previousPageAction, OnPreviousPagePerformed);
         BindAction(castAction, OnCastPerformed);
+        BindAction(cancelAction, OnCancelPerformed);
     }
 
     void OnDisable() {
@@ -667,6 +660,7 @@ public class Psalter : MonoBehaviour {
         UnbindAction(nextPageAction, OnNextPagePerformed);
         UnbindAction(previousPageAction, OnPreviousPagePerformed);
         UnbindAction(castAction, OnCastPerformed);
+        UnbindAction(cancelAction, OnCancelPerformed);
         ClearActiveEffect();
         if (animInProgress) {
             StopAllCoroutines();

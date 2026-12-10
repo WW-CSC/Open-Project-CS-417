@@ -1,5 +1,4 @@
 using UnityEngine;
-using TMPro;
 
 public class Leaf : MonoBehaviour {
     private Canvas frontCanvas;
@@ -16,7 +15,6 @@ public class Leaf : MonoBehaviour {
 
     private void Initialize() {
         if (initialized) { return; }
-        initialized = false;
 
         for (int i = 0; i < transform.childCount; i++) {
             GameObject child = transform.GetChild(i).gameObject;

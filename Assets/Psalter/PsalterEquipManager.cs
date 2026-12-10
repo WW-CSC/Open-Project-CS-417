@@ -144,4 +144,9 @@ public class PsalterEquipManager : MonoBehaviour {
             }
         }
     }
+    
+    // Prevents this error: "An Interactor received a Select Exit event for an Interactable that it was not selecting."
+    void OnApplicationQuit() {
+        enabled = false;
+    }
 }
