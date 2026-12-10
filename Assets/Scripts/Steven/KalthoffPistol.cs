@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -67,6 +68,24 @@ namespace Venatio
         public Feedback errCapOpen;
         public Feedback errDoubleStroke;
         public Feedback errMagazineFull;
+        [Tooltip("Optional: powder from one charger, balls from another.")]
+        public Feedback errWrongCharger;
+
+        [Header("Events (for the tutorial, thresholds and death screen)")]
+        public UnityEvent onFired = new UnityEvent();
+        public UnityEvent onLeverStroked = new UnityEvent();
+        public UnityEvent onReloaded = new UnityEvent();
+        public UnityEvent onSelfShot = new UnityEvent();
+
+        [Header("Self-inflicted shot")]
+        [Tooltip("The player's head. Empty = the main camera.")]
+        public Transform head;
+        [Tooltip("Muzzle closer than this to the head counts as a shot at oneself.")]
+        public float selfShotDistance = 0.3f;
+        [Tooltip("...and pointing within this many degrees of the head.")]
+        public float selfShotAngle = 40f;
+        [Tooltip("Off = the shot is fired but nothing happens to the player.")]
+        public bool selfShotKills = true;
 
         [Header("State (read only)")]
         public bool ballReady;
@@ -83,6 +102,7 @@ namespace Venatio
 
         ResourceManager rm;
         Charger seated;
+        Charger reloadCharger;   // the charger the current half-done reload came from
         Collider[] ownColliders;
 
         void Awake()
@@ -147,6 +167,7 @@ namespace Venatio
 
             Feedback.PlayIf(fxLeverClick);
             if (leverSnap != null) leverSnap.Play();
+            onLeverStroked.Invoke();
             if (!ballReady || rm == null || !rm.TrySpend(Res.LoadedRounds, 1)) { ballReady = false; return; }
 
             ballReady = false;
@@ -194,6 +215,22 @@ namespace Venatio
             Feedback.PlayIf(fxFire);
             if (smoke != null) smoke.RegisterShot();
             if (recoil != null) recoil.Play();
+            if (grab != null && grab.firstInteractorSelecting is XRBaseInputInteractor hand) hand.SendHapticImpulse(0.9f, 0.12f);
+            onFired.Invoke();
+            CheckSelfShot();
+        }
+
+        void CheckSelfShot()
+        {
+            if (muzzle == null) return;
+            Transform h = head;
+            if (h == null && Camera.main != null) h = Camera.main.transform;
+            if (h == null) return;
+            Vector3 toHead = h.position - muzzle.position;
+            if (toHead.magnitude > selfShotDistance) return;
+            if (Vector3.Angle(muzzle.forward, toHead) > selfShotAngle) return;
+            onSelfShot.Invoke();
+            if (selfShotKills) DeathScreen.Die(DeathKind.SelfInflicted);
         }
 
         void Shake()
@@ -237,7 +274,9 @@ namespace Venatio
             if (!LidOpen) { Feedback.PlayIf(errLidClosedSpill); return; }
             if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
             if (powderIn) { Feedback.PlayIf(errMagazineFull); return; }
-            if (!c.HasAny()) return;
+            if (!c.HasAny() || !c.HasPowder) return;
+            if (ballsIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
+            reloadCharger = c;
             powderIn = true;
             Feedback.PlayIf(fxPowderPour);
             TryCompleteReload(c);
@@ -246,9 +285,12 @@ namespace Venatio
         void OnForeEntered(GameObject tube)
         {
             var c = tube.GetComponentInParent<Charger>();
-            if (c == null || !CapOpen || !c.HasAny()) return;
+            if (c == null || !CapOpen || !c.HasAny() || !c.HasBalls) return;
             if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
-            if (!ballsIn) Feedback.PlayIf(fxChargerSeated);
+            if (powderIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
+            if (ballsIn) return;
+            Feedback.PlayIf(fxChargerSeated);
+            reloadCharger = c;
             ballsIn = true;
             TryCompleteReload(c);
         }
@@ -263,7 +305,10 @@ namespace Venatio
                 blessedMagazine = useBlessed;
                 powderIn = false;
                 ballsIn = false;
-                c.Refresh();
+                reloadCharger = null;
+                if (c == seated) { seated = null; c.SeatedIn = null; }
+                if (c.physical) c.UseUp(); else c.Refresh();
+                onReloaded.Invoke();
             }
             else if (recipe != null && recipe.LastFailWasFull)
             {
