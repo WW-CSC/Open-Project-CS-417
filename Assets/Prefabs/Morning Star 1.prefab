@@ -731,7 +731,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.Feedback
   label: Feedback
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 0773242086408784cb7065f249833db2, type: 3}
   fallbackTone: 3
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}
@@ -793,7 +794,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.Feedback
   label: Feedback
-  clips: []
+  clips:
+  - {fileID: 0}
   fallbackTone: 10
   volume: 0.8
   pitch: {x: 0.95, y: 1.05}

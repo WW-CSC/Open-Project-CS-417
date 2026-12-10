@@ -703,14 +703,14 @@ MonoBehaviour:
   origin: {fileID: 0}
   clearMonstersRadius: 12
   selfInflictedClearsFides: 1
-  titleFont: {fileID: 0}
-  bodyFont: {fileID: 0}
+  titleFont: {fileID: 11400000, guid: 14a31ecf8aba141498617eb46d822bfd, type: 2}
+  bodyFont: {fileID: 11400000, guid: 818414de5538a75438026496695cfe33, type: 2}
   deathWhite: {r: 0.92, g: 0.9, b: 0.86, a: 1}
   inkBrown: {r: 0.55, g: 0.18, b: 0.12, a: 1}
   gold: {r: 0.86, g: 0.68, b: 0.32, a: 1}
   footerGrey: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   textDistance: 1.6
-  deathBell: {fileID: 0}
+  deathBell: {fileID: 8300000, guid: 22f5dee93ba4e524aa03948bd3041124, type: 3}
   selfInflictedSound: {fileID: 0}
   reconsecrateSound: {fileID: 0}
   volume: 0.8
