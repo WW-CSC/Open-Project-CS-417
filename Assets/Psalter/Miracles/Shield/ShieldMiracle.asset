@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1467164909accf94ea92b05043d6cd02, type: 3}
+  m_Name: ShieldMiracle
+  m_EditorClassIdentifier: Assembly-CSharp::BaseMiracleDefinition
+  id: shield_miracle
+  miracleName: Shield
+  rubric: Ad scutum.
+  psalmNumber: 90
+  verseNumber: 5
+  vulgate: 'Scuto circumdabit te veritas eius: non timebis a timore nocturno.'
+  translation: '"His truth shall compass thee with a shield: thou shalt not be afraid
+    of the terror of the night."'
+  graphic: {fileID: 21300000, guid: d0f29f89442d12a42b8a42d942fe487c, type: 3}
+  gestureDefinition: {fileID: 11400000, guid: 5ca361fdc1d505247b17ad8dcf05a625, type: 2}
+  effect: {fileID: 8455835765416068065, guid: 3c1e34c5c34b804448c59f9ac03a5143, type: 3}
