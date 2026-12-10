@@ -262,7 +262,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1486725145384446047
 Transform:
   m_ObjectHideFlags: 0
@@ -466,10 +466,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bc6b0f66b5fffb4287583b5a285a394, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.Charger
+  physical: 1
   blessed: 0
   pour: {fileID: 5831596570660151235}
   glowRenderer: {fileID: 2248809123068344480}
   blessedColor: {r: 1, g: 0.78, b: 0.3, a: 1}
+  fxEmptied: {fileID: 0}
+  powderSpent: 0
+  ballsSpent: 0
 --- !u!114 &5831596570660151235
 MonoBehaviour:
   m_ObjectHideFlags: 0
