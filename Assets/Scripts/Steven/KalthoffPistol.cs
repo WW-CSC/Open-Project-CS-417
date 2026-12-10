@@ -1,0 +1,274 @@
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace Venatio
+{
+    /// <summary>
+    /// The Kalthoff-system repeating flintlock. Firing cycle:
+    ///   raise the muzzle (a ball rolls to the gate) → stroke the lever (ball and powder in, pan primed)
+    ///   → pull the trigger.
+    /// Reload: open the butt-plate lid, seat the charger's spout in the butt and tip it (powder);
+    ///   open the fore-magazine cap and seat the ball tube against it (balls). Both done = 10 rounds.
+    /// Every mistake has its own physical answer (see the err* fields).
+    /// </summary>
+    public class KalthoffPistol : MonoBehaviour
+    {
+        [Header("Parts")]
+        public XRGrabInteractable grab;
+        public Transform muzzle;
+        public Rigidbody ballPrefab;
+        public float muzzleSpeed = 45f;
+
+        [Header("Verbs")]
+        public TiltVerb muzzleRaise;
+        public TiltVerb lever;
+        public TiltVerb frizzen;
+        public TiltVerb foreCap;
+        public TiltVerb buttLid;
+        public PropVerb trigger;
+        public PropVerb halfCockButton;
+        [Tooltip("Optional: B/Y also strokes the lever, for the simulator and for players who cannot flick.")]
+        public PropVerb leverButton;
+        public HitboxVerb buttZone;
+        public HitboxVerb foreZone;
+        public XRSocketInteractor bayonetSocket;
+
+        [Header("Recipes")]
+        public CraftStation reloadPlain;
+        public CraftStation reloadBlessed;
+
+        [Header("Multimodal")]
+        public SmokeTracker smoke;
+        public EasePunch recoil;
+        public EasePunch leverSnap;
+        public Animator shakeAnimator;
+        public string shakeTrigger = "Shake";
+
+        [Header("Confirmations")]
+        public Feedback fxFire;
+        public Feedback fxLeverClick;
+        public Feedback fxLidOpen;
+        public Feedback fxChargerSeated;
+        public Feedback fxPowderPour;
+        public Feedback fxFrizzenSnap;
+        public Feedback fxCapClick;
+        public Feedback fxBallRoll;
+        public Feedback fxBayonetClick;
+        public Feedback fxHalfCock;
+
+        [Header("Errors")]
+        public Feedback errDryFire;
+        public Feedback errLidClosedSpill;
+        public Feedback errMuzzleDown;
+        public Feedback errFlashInPan;
+        public Feedback errBayonetIn;
+        public Feedback errCapOpen;
+        public Feedback errDoubleStroke;
+        public Feedback errMagazineFull;
+
+        [Header("State (read only)")]
+        public bool ballReady;
+        public bool primed;
+        public bool halfCocked;
+        public bool powderIn;
+        public bool ballsIn;
+        public bool blessedMagazine;
+
+        public bool LidOpen => buttLid == null || buttLid.IsTilted;
+        public bool CapOpen => foreCap != null && foreCap.IsTilted;
+        public bool FrizzenOpen => frizzen != null && frizzen.IsTilted;
+        public bool BayonetFixed => bayonetSocket != null && bayonetSocket.hasSelection;
+
+        ResourceManager rm;
+        Charger seated;
+        Collider[] ownColliders;
+
+        void Awake()
+        {
+            if (grab == null) grab = GetComponent<XRGrabInteractable>();
+            ownColliders = GetComponentsInChildren<Collider>(true);
+        }
+
+        void Start() { rm = ResourceManager.Find(); }
+
+        void OnEnable()
+        {
+            if (muzzleRaise != null) muzzleRaise.Tilted += OnMuzzleRaised;
+            if (lever != null) lever.Tilted += OnLeverStroke;
+            if (leverButton != null) leverButton.Used += OnLeverStroke;
+            if (trigger != null) trigger.Used += Fire;
+            if (halfCockButton != null) halfCockButton.Used += ToggleHalfCock;
+            if (frizzen != null) { frizzen.Tilted += OnFrizzenOpened; frizzen.Untilted += OnFrizzenClosed; }
+            if (foreCap != null) { foreCap.Tilted += OnCapTurned; foreCap.Untilted += OnCapTurned; }
+            if (buttLid != null) buttLid.Tilted += OnLidOpened;
+            if (buttZone != null) { buttZone.Hit += OnButtEntered; buttZone.Exited += OnButtExited; }
+            if (foreZone != null) foreZone.Hit += OnForeEntered;
+            if (bayonetSocket != null) bayonetSocket.selectEntered.AddListener(OnBayonetFixed);
+        }
+
+        void OnDisable()
+        {
+            if (muzzleRaise != null) muzzleRaise.Tilted -= OnMuzzleRaised;
+            if (lever != null) lever.Tilted -= OnLeverStroke;
+            if (leverButton != null) leverButton.Used -= OnLeverStroke;
+            if (trigger != null) trigger.Used -= Fire;
+            if (halfCockButton != null) halfCockButton.Used -= ToggleHalfCock;
+            if (frizzen != null) { frizzen.Tilted -= OnFrizzenOpened; frizzen.Untilted -= OnFrizzenClosed; }
+            if (foreCap != null) { foreCap.Tilted -= OnCapTurned; foreCap.Untilted -= OnCapTurned; }
+            if (buttLid != null) buttLid.Tilted -= OnLidOpened;
+            if (buttZone != null) { buttZone.Hit -= OnButtEntered; buttZone.Exited -= OnButtExited; }
+            if (foreZone != null) foreZone.Hit -= OnForeEntered;
+            if (bayonetSocket != null) bayonetSocket.selectEntered.RemoveListener(OnBayonetFixed);
+        }
+
+        int Rounds => rm != null ? rm.Get(Res.LoadedRounds) : 0;
+
+        // ---------------- firing cycle ----------------
+
+        void OnMuzzleRaised()
+        {
+            if (primed || ballReady || Rounds <= 0) return;
+            ballReady = true;
+            Feedback.PlayIf(fxBallRoll);
+        }
+
+        public void OnLeverStroke()
+        {
+            if (primed) { Feedback.PlayIf(errDoubleStroke); return; }
+
+            if (muzzle != null && Vector3.Dot(muzzle.forward, Vector3.up) < -0.25f)
+            {
+                ballReady = false;
+                Feedback.PlayIf(errMuzzleDown);
+                return;
+            }
+
+            Feedback.PlayIf(fxLeverClick);
+            if (leverSnap != null) leverSnap.Play();
+            if (!ballReady || rm == null || !rm.TrySpend(Res.LoadedRounds, 1)) { ballReady = false; return; }
+
+            ballReady = false;
+            primed = true;
+        }
+
+        public void ToggleHalfCock()
+        {
+            halfCocked = !halfCocked;
+            Feedback.PlayIf(fxHalfCock);
+        }
+
+        public void Fire()
+        {
+            if (halfCocked) { Feedback.PlayIf(fxHalfCock); return; }
+            if (BayonetFixed) { Feedback.PlayIf(errBayonetIn); return; }
+            if (!primed) { Feedback.PlayIf(errDryFire); return; }
+
+            if (FrizzenOpen)
+            {
+                primed = false;
+                Feedback.PlayIf(errFlashInPan);
+                Shake();
+                return;
+            }
+            if (CapOpen)
+            {
+                primed = false;
+                if (rm != null) rm.Add(Res.LoadedRounds, -3);
+                Feedback.PlayIf(errCapOpen);
+                return;
+            }
+
+            primed = false;
+            if (ballPrefab != null && muzzle != null)
+            {
+                Rigidbody ball = Instantiate(ballPrefab, muzzle.position, muzzle.rotation);
+                ball.linearVelocity = muzzle.forward * muzzleSpeed;
+                var p = ball.GetComponent<Projectile>();
+                if (p != null) p.kind = blessedMagazine ? ProjectileKind.Blessed : ProjectileKind.Lead;
+                var bc = ball.GetComponent<Collider>();
+                if (bc != null && ownColliders != null)
+                    foreach (var c in ownColliders) if (c != null) Physics.IgnoreCollision(bc, c);
+            }
+            Feedback.PlayIf(fxFire);
+            if (smoke != null) smoke.RegisterShot();
+            if (recoil != null) recoil.Play();
+        }
+
+        void Shake()
+        {
+            if (shakeAnimator != null && !string.IsNullOrEmpty(shakeTrigger)) shakeAnimator.SetTrigger(shakeTrigger);
+        }
+
+        // ---------------- moving parts ----------------
+
+        void OnFrizzenOpened() { Feedback.PlayIf(fxFrizzenSnap); }
+        void OnFrizzenClosed() { Feedback.PlayIf(fxFrizzenSnap); }
+        void OnCapTurned() { Feedback.PlayIf(fxCapClick); }
+        void OnLidOpened() { Feedback.PlayIf(fxLidOpen); }
+
+        void OnBayonetFixed(SelectEnterEventArgs args) { Feedback.PlayIf(fxBayonetClick); }
+
+        // ---------------- reloading ----------------
+
+        void OnButtEntered(GameObject spout)
+        {
+            var c = spout.GetComponentInParent<Charger>();
+            if (c == null) return;
+            seated = c;
+            c.SeatedIn = this;
+            if (LidOpen) Feedback.PlayIf(fxChargerSeated);
+        }
+
+        void OnButtExited(GameObject spout)
+        {
+            var c = spout.GetComponentInParent<Charger>();
+            if (c != null && c == seated)
+            {
+                c.SeatedIn = null;
+                seated = null;
+            }
+        }
+
+        /// <summary>Called by the charger when it is tipped while its spout is in the butt.</summary>
+        public void PourPowder(Charger c)
+        {
+            if (!LidOpen) { Feedback.PlayIf(errLidClosedSpill); return; }
+            if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
+            if (powderIn) { Feedback.PlayIf(errMagazineFull); return; }
+            if (!c.HasAny()) return;
+            powderIn = true;
+            Feedback.PlayIf(fxPowderPour);
+            TryCompleteReload(c);
+        }
+
+        void OnForeEntered(GameObject tube)
+        {
+            var c = tube.GetComponentInParent<Charger>();
+            if (c == null || !CapOpen || !c.HasAny()) return;
+            if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
+            if (!ballsIn) Feedback.PlayIf(fxChargerSeated);
+            ballsIn = true;
+            TryCompleteReload(c);
+        }
+
+        void TryCompleteReload(Charger c)
+        {
+            if (!powderIn || !ballsIn) return;
+            bool useBlessed = c.blessed;
+            CraftStation recipe = useBlessed ? reloadBlessed : reloadPlain;
+            if (recipe != null && recipe.TryCraft())
+            {
+                blessedMagazine = useBlessed;
+                powderIn = false;
+                ballsIn = false;
+                c.Refresh();
+            }
+            else if (recipe != null && recipe.LastFailWasFull)
+            {
+                Feedback.PlayIf(errMagazineFull);
+            }
+        }
+    }
+}
