@@ -2742,6 +2742,9 @@ GameObject:
   - component: {fileID: 3958049350681318218}
   - component: {fileID: 6360763437996127964}
   - component: {fileID: 4624963811420699454}
+  - component: {fileID: -5847756246559325700}
+  - component: {fileID: -904436662474789496}
+  - component: {fileID: -3579997334660379110}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Mob
@@ -2897,6 +2900,7 @@ MonoBehaviour:
   waypointThreshold: 0.5
   animator: {fileID: 1897579650807800770}
   animationBlend: 0
+  body: {fileID: 3814308031957469981}
 --- !u!136 &4624963811420699454
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2920,6 +2924,60 @@ CapsuleCollider:
   m_Height: 2.3936424
   m_Direction: 1
   m_Center: {x: 0, y: 0.6968212, z: 0}
+--- !u!114 &-5847756246559325700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300225710980952210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188b1b9df8a47994e908a1dbda896a93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MonsterKind
+  kind: 1
+--- !u!114 &-904436662474789496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300225710980952210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea8f405707290d54faacca5ea84e2d6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MobHittable
+  damageScale: 10
+  fxHurt: {fileID: 0}
+--- !u!54 &-3579997334660379110
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300225710980952210}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &6374084299350020993
 GameObject:
   m_ObjectHideFlags: 0
