@@ -2240,7 +2240,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConsicrationObject
   currentValue: 0
-  maxValue: 100
+  maxValue: 40
   drainPerMobPerSecond: 2
   increaseRate: 1
   stayActiveAfterMax: 0
@@ -7649,6 +7649,10 @@ PrefabInstance:
     - target: {fileID: 7575580581708696277, guid: df571802b834ae44b95078dc46786d78, type: 3}
       propertyPath: areaSize.z
       value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7575580581708696277, guid: df571802b834ae44b95078dc46786d78, type: 3}
+      propertyPath: minInterval
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 7575580581708696277, guid: df571802b834ae44b95078dc46786d78, type: 3}
       propertyPath: maxBatchSize
