@@ -22,4 +22,5 @@ MonoBehaviour:
     of the terror of the night."'
   graphic: {fileID: 21300000, guid: d0f29f89442d12a42b8a42d942fe487c, type: 3}
   gesture: 0
+  gestureDefinition: {fileID: 11400000, guid: 5ca361fdc1d505247b17ad8dcf05a625, type: 2}
   effect: {fileID: 4844579385566970417, guid: 3c1e34c5c34b804448c59f9ac03a5143, type: 3}

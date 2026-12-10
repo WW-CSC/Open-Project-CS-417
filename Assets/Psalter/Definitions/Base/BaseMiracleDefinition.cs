@@ -1,18 +1,18 @@
 using UnityEngine;
 
-public enum MiracleGesture {
-    SignOfTheCross,
-    RaiseBook,
-    Orans,
-    Circle,
-    DownwardStrike,
-    Genuflection
-}
+// public enum MiracleGesture {
+//     SignOfTheCross,
+//     RaiseBook,
+//     Orans,
+//     Circle,
+//     DownwardStrike,
+//     Genuflection
+// }
 
-[CreateAssetMenu(fileName = "NewMiracle", menuName = "TheHunt/Miracle")]
+[CreateAssetMenu(fileName = "NewMiracle", menuName = "TheHunt/MiracleDefinition")]
 public class BaseMiracleDefinition : ScriptableObject {
     [Header("Identification")]
-    public string id; // ??
+    public string id;
     public string miracleName;
 
     [Header("Scripture")]
@@ -30,7 +30,8 @@ public class BaseMiracleDefinition : ScriptableObject {
     public Sprite graphic;
 
     [Header("Casting")]
-    public MiracleGesture gesture;
+    // public MiracleGesture gesture;
+    public BaseGestureDefinition gestureDefinition;
     public BaseMiracleEffect effect; // Component on the root of an effect prefab
 
     // [Header("Upgrade")]

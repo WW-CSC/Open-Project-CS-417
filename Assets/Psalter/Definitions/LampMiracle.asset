@@ -14,13 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseMiracleDefinition
   id: lamp_miracle
   miracleName: Lamp
-  rubric: Contra turbam.
-  psalmNumber: 67
-  verseNumber: 2
-  vulgate: 'Deus, et dissipentur inimici eius: et fugiant qui oderunt eum a facie
-    eius.'
-  translation: '"Let God arise, and let his enemies be scattered: and let them that
-    hate him flee from before his face."'
+  rubric: Ad lucernam.
+  psalmNumber: 118
+  verseNumber: 105
+  vulgate: Lucerna pedibus meis verbum tuum, et lumen semitis meis.
+  translation: '"Thy word is a lamp to my feet, and a light to my paths."'
   graphic: {fileID: 21300000, guid: d27acc534038d5b4d85d478c9408ea40, type: 3}
-  gesture: 1
+  gestureDefinition: {fileID: 11400000, guid: b5f6c7d84dbd1344e88c9cd1b7d6d472, type: 2}
   effect: {fileID: 5761320781639006892, guid: 3bb39235f32067043946fc1a8008f13e, type: 3}

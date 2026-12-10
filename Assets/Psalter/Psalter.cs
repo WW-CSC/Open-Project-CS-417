@@ -45,6 +45,8 @@ public class Psalter : MonoBehaviour {
     //+Z points out of the shield, +Y points up.
     [SerializeField] private Transform castOrigin;
     private BaseMiracleEffect activeEffect;
+    [SerializeField] private TraceRecognizer traceRecognizer;
+    private BaseMiracleDefinition pendingMiracle;
 
     ////////////// Public section
     public GameObject leafPrefab;
@@ -87,14 +89,17 @@ public class Psalter : MonoBehaviour {
     }
     private void OnCastPerformed(InputAction.CallbackContext ctx) {
         if (!TryCastCurrentMiracle()) {
-            Debug.Log("Psalter: Cast rejected. Open to a complete Miracle spread and check its effect.", this);
+            Debug.Log("Psalter: Gesture rejected. Check the current spread, gesture asset and recognizer.", this);
         }
     }
 
-    [ContextMenu("Cast Current Miracle (Play Mode)")]
-    private void TestCastCurrentMiracle() {
-        if (Application.isPlaying) { OnCastPerformed(default); }
-    }
+    // [ContextMenu("Cast Current Miracle (Play Mode)")]
+    // private void TestCastCurrentMiracle() {
+    //     if (Application.isPlaying) {
+    //         BaseMiracleDefinition miracle = GetCurrentMiracle();
+    //         if (miracle) { CastMiracle(miracle); }
+    //     }
+    // }
 
     private void ClearActiveEffect() {
         if (activeEffect) {
@@ -414,6 +419,8 @@ public class Psalter : MonoBehaviour {
         if (animInProgress) { yield break; }
         if (leaves.Count == 0) { yield break; }
 
+        CancelPendingGesture();
+
         // When turning right, make the previously turned leaf the active leaf before animating
         if (!direction) {
             SetTurnedLeafCount(turnedLeafCount - 1);
@@ -446,6 +453,7 @@ public class Psalter : MonoBehaviour {
         if (direction && isOpen) { yield break; }
         if (!direction && !isOpen) { yield break; }
         if (animInProgress) { yield break; }
+        CancelPendingGesture();
         float timeElapsed = 0;
         float start = (direction) ? 0f : 1;
         float end = (direction) ? 1f : 0f;
@@ -529,17 +537,37 @@ public class Psalter : MonoBehaviour {
         return info.Miracle;
     }
 
-    // MVP: no gesture recognition yet
+    // Arm the selected Miracle; actual casting occurs only on completion.
     public bool TryCastCurrentMiracle() {
         BaseMiracleDefinition? miracle = GetCurrentMiracle();
-        return miracle && CastMiracle(miracle);
+        if (!miracle || !miracle.gestureDefinition || !traceRecognizer || pendingMiracle) { return false; }
+        pendingMiracle = miracle;
+        if (!traceRecognizer.Begin(miracle.gestureDefinition, transform, OnGestureFinished)) {
+            pendingMiracle = null;
+            return false;
+        }
+        return true;
     }
 
-    // A future recognizer can call this for a completed gesture
-    public bool TryCastCurrentMiracle(MiracleGesture gesture) {
-        BaseMiracleDefinition? miracle = GetCurrentMiracle();
-        return miracle && miracle.gesture == gesture && CastMiracle(miracle);
+    private void OnGestureFinished(GestureResult result) {
+        BaseMiracleDefinition miracle = pendingMiracle;
+        pendingMiracle = null;
+        if (result == GestureResult.Completed && miracle && GetCurrentMiracle() == miracle) {
+            CastMiracle(miracle);
+        }
     }
+
+    private void CancelPendingGesture() {
+        if (!pendingMiracle) { return; }
+        pendingMiracle = null;
+        if (traceRecognizer) { traceRecognizer.Cancel(); }
+    }
+
+    // Trusted compatibility endpoint for external callers that already validate gestures.
+    // public bool TryCastCurrentMiracle(MiracleGesture gesture) {
+    //     BaseMiracleDefinition? miracle = GetCurrentMiracle();
+    //     return miracle && miracle.gesture == gesture && CastMiracle(miracle);
+    // }
 
     public Leaf GetLeaf(int stack_index) {
         if (!initialized || leaves == null) { Initialize(); }
@@ -633,6 +661,7 @@ public class Psalter : MonoBehaviour {
     }
 
     void OnDisable() {
+        CancelPendingGesture();
         UnbindAction(openAction, OnOpenPerformed);
         UnbindAction(closeAction, OnClosePerformed);
         UnbindAction(nextPageAction, OnNextPagePerformed);
@@ -656,5 +685,7 @@ public class Psalter : MonoBehaviour {
     }
 
     // Update is called once per frame
-    void Update() {}
+    void Update() {
+        if (pendingMiracle && GetCurrentMiracle() != pendingMiracle) { CancelPendingGesture(); }
+    }
 }

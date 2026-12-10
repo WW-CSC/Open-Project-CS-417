@@ -21,4 +21,5 @@ MonoBehaviour:
   translation: '"Thou shalt walk upon the asp and the basilisk: and thou shalt trample
     under foot the lion and the dragon."'
   graphic: {fileID: 21300000, guid: f96e5ee16ebfd094880291bd22193d66, type: 3}
-  gesture: 4
+  gestureDefinition: {fileID: 0}
+  effect: {fileID: 0}

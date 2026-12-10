@@ -22,4 +22,5 @@ MonoBehaviour:
   translation: '"Let God arise, and let his enemies be scattered: and let them that
     hate him flee from before his face."'
   graphic: {fileID: 21300000, guid: 27cb4c7bed87acf4cb62100f277f1956, type: 3}
-  gesture: 2
+  gestureDefinition: {fileID: 11400000, guid: 430d2281a83df0544beae0d72e0bf2c5, type: 2}
+  effect: {fileID: 7013632194667843524, guid: 645fae66659bea144984ed2c538316af, type: 3}
