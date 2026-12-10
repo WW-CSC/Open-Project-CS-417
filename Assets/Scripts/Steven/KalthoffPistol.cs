@@ -216,9 +216,9 @@ namespace Venatio
             Feedback.PlayIf(fxFire);
             if (smoke != null) smoke.RegisterShot();
             if (recoil != null) recoil.Play();
-<<<<<<< Updated upstream
             if (grab != null && grab.firstInteractorSelecting is XRBaseInputInteractor hand) hand.SendHapticImpulse(0.9f, 0.12f);
             onFired.Invoke();
+            if (!string.IsNullOrEmpty(thresholdId))ThresholdManager.Complete(thresholdId);
             CheckSelfShot();
         }
 
@@ -233,10 +233,6 @@ namespace Venatio
             if (Vector3.Angle(muzzle.forward, toHead) > selfShotAngle) return;
             onSelfShot.Invoke();
             if (selfShotKills) DeathScreen.Die(DeathKind.SelfInflicted);
-=======
-            if (!string.IsNullOrEmpty(thresholdId))
-            ThresholdManager.Complete(thresholdId);
->>>>>>> Stashed changes
         }
 
         void Shake()
