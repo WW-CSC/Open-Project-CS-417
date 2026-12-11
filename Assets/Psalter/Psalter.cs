@@ -58,6 +58,76 @@ public class Psalter : MonoBehaviour {
     public float previousPageAnimDuration;
 
     ////////////// Private helpers
+    // Subscribe only while this is enabled
+    private void BindAction(InputActionReference reference, Action<InputAction.CallbackContext> callback) {
+        if (reference == null || reference.action == null) { return; }
+        reference.action.performed += callback;
+        reference.action.Enable();
+    }
+
+    private void UnbindAction(InputActionReference reference, Action<InputAction.CallbackContext> callback) {
+        if (reference == null || reference.action == null) { return; }
+        reference.action.performed -= callback;
+    }
+
+    private void OnOpenPerformed(InputAction.CallbackContext ctx) {
+        if (initialized && !isOpen) { Open(openAnimDuration, () => {}); }
+        else if (initialized && isOpen) { Close(closeAnimDuration, () => {}); }
+
+    }
+    private void OnClosePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { Close(closeAnimDuration, () => {}); }
+    }
+    private void OnNextPagePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { NextPage(nextPageAnimDuration, () => {}); }
+    }
+    private void OnPreviousPagePerformed(InputAction.CallbackContext ctx) {
+        if (initialized) { PreviousPage(previousPageAnimDuration, () => {}); }
+    }
+    private void OnCastPerformed(InputAction.CallbackContext ctx) {
+        if (!TryCastCurrentMiracle()) {
+            Debug.Log("Psalter: Gesture rejected. Check the current spread, gesture asset and recognizer.", this);
+        }
+    }
+
+    private void OnCancelPerformed(InputAction.CallbackContext ctx) {
+        CancelPendingGesture();
+        ClearActiveEffect();
+        
+    }
+
+    private void ClearActiveEffect() {
+        if (activeEffect) { activeEffect.EndEffect(); }
+        activeEffect = null;
+    }
+
+    private bool CastMiracle(BaseMiracleDefinition miracle) {
+        if (!miracle || !miracle.effect || !miracle.effect.gameObject.activeSelf || !miracle.effect.enabled) {
+            Debug.LogWarning("Psalter: Miracle needs an active, enabled effect prefab.", this);
+            return false;
+        }
+
+        Transform origin = castOrigin ? castOrigin : transform;
+        if (!origin.gameObject.activeInHierarchy) {
+            Debug.LogWarning("Psalter: Cast Origin is inactive.", this);
+            return false;
+        }
+        Transform playerOrigin = playerEffectOrigin ? playerEffectOrigin : (playerTarget ? playerTarget.transform : null);
+        var context = new MiracleCastContext(origin, playerOrigin, playerTarget);
+
+        // Instantiate in world space; the effect chooses whether and where to follow.
+        BaseMiracleEffect effect = Instantiate(miracle.effect, origin.position, origin.rotation);
+        if (!effect.Cast(context)) {
+            effect.EndEffect();
+            return false;
+        }
+        // Preserve the original one-active-effect policy after a successful cast
+        ClearActiveEffect();
+        activeEffect = effect.IsRunning ? effect : null;
+        Debug.Log($"Psalter: Cast {miracle.miracleName}.", this);
+        return true;
+    }
+
     // Calculate proper pose and apply it
     private void ApplyBookPose() {
         openAmount = Mathf.Clamp01(openAmount);

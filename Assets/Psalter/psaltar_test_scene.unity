@@ -370,7 +370,7 @@ PrefabInstance:
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: openAction
       value: 
-      objectReference: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+      objectReference: {fileID: 2884263418309948209, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: openAmount
       value: 0
@@ -383,6 +383,10 @@ PrefabInstance:
       propertyPath: nextPageAction
       value: 
       objectReference: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
+      propertyPath: traceRecognizer
+      value: 
+      objectReference: {fileID: 905545677}
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: openAnimDuration
       value: 2
