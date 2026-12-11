@@ -113,21 +113,20 @@ namespace Venatio
         void Start()
         {
             if (psalter == null) { Debug.LogWarning("PsalterBridge: no Psalter found in children.", this); enabled = false; return; }
-            psalter.SetFrontCover(coverTitle, coverSubtitle);
-            // try
-            // {
-            //     psalter.SetFrontCover(coverTitle, coverSubtitle);
-            //     // foreach (var p in pages)
-            //     // {
-            //     //     var front = new LeafInfoContent { title = p.title, subtitle = p.subtitle, mainText = p.mainText, footerText = p.footerText };
-            //     //     var back = new LeafInfoContent { title = "", subtitle = "", mainText = "", footerText = "" };
-            //     //     psalter.CreateLeaf(front, back);
-            //     // }
-            // }
-            // catch (Exception e)
-            // {
-            //     Debug.LogWarning("PsalterBridge: could not add pages: " + e.Message, this);
-            // }
+            try
+            {
+                psalter.SetFrontCoverContent(new FrontCoverContent { title = coverTitle, subtitle = coverSubtitle });
+                foreach (var p in pages)
+                {
+                    var front = new LeafInfoContent { title = p.title, subtitle = p.subtitle, mainText = p.mainText, footerText = p.footerText };
+                    var back = new LeafInfoContent { title = "", subtitle = "", mainText = "", footerText = "" };
+                    psalter.CreateLeaf(front, back);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("PsalterBridge: could not add pages: " + e.Message, this);
+            }
         }
 
         void OnEnable()
