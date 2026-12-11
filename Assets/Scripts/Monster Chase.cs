@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.AI;
+using static UnityEngine.GraphicsBuffer;
 
 public class MonsterChase : MonoBehaviour
 {
-    public Transform player;
+    public Transform target;
     private NavMeshAgent agent;
 
     void Start()
@@ -14,9 +15,13 @@ public class MonsterChase : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(player != null)
+        if(target != null)
         {
-            agent.SetDestination(player.position);
+            agent.SetDestination(target.position);
         }
+    }
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
     }
 }
