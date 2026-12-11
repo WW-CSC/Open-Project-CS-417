@@ -1198,7 +1198,7 @@ PrefabInstance:
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: openAction
       value: 
-      objectReference: {fileID: -1677321366831426284, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+      objectReference: {fileID: 2884263418309948209, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: openAmount
       value: 0
@@ -1214,7 +1214,7 @@ PrefabInstance:
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: nextPageAction
       value: 
-      objectReference: {fileID: 6503081648745234765, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+      objectReference: {fileID: 7476244043514120974, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: traceRecognizer
       value: 
@@ -1234,7 +1234,7 @@ PrefabInstance:
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: previousPageAction
       value: 
-      objectReference: {fileID: 758606610072021850, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+      objectReference: {fileID: 2411907206095950430, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 2466409096751105007, guid: 3f2209e49cb7b1264b5d713de5c8f27e, type: 3}
       propertyPath: nextPageAnimDuration
       value: 1

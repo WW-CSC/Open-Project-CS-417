@@ -77,7 +77,9 @@ public class Psalter : MonoBehaviour {
     }
 
     private void OnOpenPerformed(InputAction.CallbackContext ctx) {
-        if (initialized) { Open(openAnimDuration, () => {}); }
+        if (initialized && !isOpen) { Open(openAnimDuration, () => {}); }
+        else if (initialized && isOpen) { Close(closeAnimDuration, () => {}); }
+
     }
     private void OnClosePerformed(InputAction.CallbackContext ctx) {
         if (initialized) { Close(closeAnimDuration, () => {}); }
