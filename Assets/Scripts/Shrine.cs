@@ -41,7 +41,8 @@ public class Shrine : MonoBehaviour
 
     private void OnShrineClicked(SelectEnterEventArgs args)
     {
-        Debug.Log("Clicked");
+        XRUnifiedMenu.Instance.SetCheckpoint(transform);
+        // XRSaveSystem.Instance.SaveAtCheckpoint(xrOrigin, spareChargers, holyWater, hasIronKey);
         var resources = ResourceManager.Find();
         resources.Add(Res.HolyWater, resources.Max(Res.HolyWater));
         Debug.Log("Clicked");
