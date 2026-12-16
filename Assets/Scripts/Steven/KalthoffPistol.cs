@@ -69,7 +69,7 @@ namespace Venatio
         public Feedback errCapOpen;
         public Feedback errDoubleStroke;
         public Feedback errMagazineFull;
-        [Tooltip("Optional: powder from one charger, balls from another.")]
+        [Tooltip("Played only if Require Same Charger is on and the second half comes from a different charger.")]
         public Feedback errWrongCharger;
 
         [Header("Forgiveness")]
@@ -77,6 +77,8 @@ namespace Venatio
         public bool chargerOpensCaps = true;
         [Tooltip("Seconds the ball tube may stay against a cap that is still swinging open and still count.")]
         public float capGrace = 0.6f;
+        [Tooltip("Off: powder from one charger and balls from another still make a reload (the chargers all look alike, so the player cannot tell them apart). The charger that started the reload is the one used up.")]
+        public bool requireSameCharger = false;
         [Tooltip("Shut the butt lid and fore cap by themselves once a reload is complete (firing with the cap open still costs rounds).")]
         public bool closeCapsAfterReload = true;
 
@@ -116,8 +118,9 @@ namespace Venatio
 
         ResourceManager rm;
         PokeToggle lidPoke, capPoke;
-        Charger pendingFore;
-        float pendingForeUntil;
+        Charger inFore;          // the charger whose ball tube is in the fore zone right now
+        float foreExitAt = -1f, nextBallTry;
+        bool foreErrorPlayed;
         Charger seated;
         Charger reloadCharger;   // the charger the current half-done reload came from
         Collider[] ownColliders;
@@ -133,13 +136,11 @@ namespace Venatio
         void Update()
         {
             CheckUnseat();
-            // A ball tube that was pushed against the closed cap counts once the cap has swung open.
-            if (pendingFore == null) return;
-            if (Time.time > pendingForeUntil) { pendingFore = null; return; }
-            if (!CapOpen) return;
-            var c = pendingFore;
-            pendingFore = null;
-            LoadBalls(c);
+            // The ball tube going in is a one-shot event, so a tube that arrived while the cap was still
+            // swinging open (or while the powder was not in yet) used to be ignored until it was pulled out
+            // and pushed in again. Now, while the tube stays in, it keeps trying a few times a second.
+            if (inFore != null && foreExitAt >= 0f && Time.time > foreExitAt) { inFore = null; foreExitAt = -1f; }
+            if (inFore != null && !ballsIn && Time.time >= nextBallTry) TryFore();
         }
 
         void Start() { rm = ResourceManager.Find(); }
@@ -155,7 +156,7 @@ namespace Venatio
             if (foreCap != null) { foreCap.Tilted += OnCapTurned; foreCap.Untilted += OnCapTurned; }
             if (buttLid != null) buttLid.Tilted += OnLidOpened;
             if (buttZone != null) { buttZone.Hit += OnButtEntered; buttZone.Exited += OnButtExited; }
-            if (foreZone != null) foreZone.Hit += OnForeEntered;
+            if (foreZone != null) { foreZone.Hit += OnForeEntered; foreZone.Exited += OnForeExited; }
             if (bayonetSocket != null) bayonetSocket.selectEntered.AddListener(OnBayonetFixed);
         }
 
@@ -170,7 +171,7 @@ namespace Venatio
             if (foreCap != null) { foreCap.Tilted -= OnCapTurned; foreCap.Untilted -= OnCapTurned; }
             if (buttLid != null) buttLid.Tilted -= OnLidOpened;
             if (buttZone != null) { buttZone.Hit -= OnButtEntered; buttZone.Exited -= OnButtExited; }
-            if (foreZone != null) foreZone.Hit -= OnForeEntered;
+            if (foreZone != null) { foreZone.Hit -= OnForeEntered; foreZone.Exited -= OnForeExited; }
             if (bayonetSocket != null) bayonetSocket.selectEntered.RemoveListener(OnBayonetFixed);
         }
 
@@ -316,25 +317,42 @@ namespace Venatio
             if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
             if (powderIn) { Feedback.PlayIf(errMagazineFull); return; }
             if (!c.HasAny() || !c.HasPowder) return;
-            if (ballsIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
-            reloadCharger = c;
+            if (requireSameCharger && ballsIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
+            if (reloadCharger == null) reloadCharger = c;
             powderIn = true;
             Feedback.PlayIf(fxPowderPour);
-            TryCompleteReload(c);
+            TryCompleteReload(reloadCharger);
         }
 
         void OnForeEntered(GameObject tube)
         {
             var c = tube.GetComponentInParent<Charger>();
             if (c == null || !c.HasAny() || !c.HasBalls) return;
+            if (c != inFore) foreErrorPlayed = false;
+            inFore = c;
+            foreExitAt = -1f;
+            TryFore();
+        }
+
+        void OnForeExited(GameObject tube)
+        {
+            var c = tube.GetComponentInParent<Charger>();
+            if (c != null && c == inFore) foreExitAt = Time.time + unseatGrace;
+        }
+
+        void TryFore()
+        {
+            nextBallTry = Time.time + 0.3f;
+            var c = inFore;
+            if (c == null || !c.HasAny() || !c.HasBalls || ballsIn) return;
             if (!CapOpen)
             {
-                if (!chargerOpensCaps || capPoke == null) return;
-                capPoke.SetOpen(true);
-                pendingFore = c;
-                pendingForeUntil = Time.time + capGrace;
+                if (chargerOpensCaps && capPoke != null) capPoke.SetOpen(true);
                 return;
             }
+            bool full = rm != null && rm.IsFull(Res.LoadedRounds);
+            if (full && foreErrorPlayed) return;   // say "full" once per push, not three times a second
+            foreErrorPlayed = full;
             LoadBalls(c);
         }
 
@@ -342,12 +360,12 @@ namespace Venatio
         {
             if (c == null || !c.HasAny() || !c.HasBalls) return;
             if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
-            if (powderIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
+            if (requireSameCharger && powderIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
             if (ballsIn) return;
             Feedback.PlayIf(fxChargerSeated);
-            reloadCharger = c;
+            if (reloadCharger == null) reloadCharger = c;
             ballsIn = true;
-            TryCompleteReload(c);
+            TryCompleteReload(reloadCharger);
         }
 
         void TryCompleteReload(Charger c)
@@ -355,7 +373,25 @@ namespace Venatio
             if (!powderIn || !ballsIn) return;
             bool useBlessed = c.blessed;
             CraftStation recipe = useBlessed ? reloadBlessed : reloadPlain;
-            if (recipe != null && recipe.TryCraft())
+            bool loaded = recipe != null && recipe.TryCraft();
+            if (!loaded && c.physical && (recipe == null || !recipe.LastFailWasFull))
+            {
+                // The charger in the hand is real, but the ResourceManager's count of chargers can be behind
+                // (chargers picked up off the ground were never counted). The recipe then refused, and the
+                // reload sat half done with the powder and balls both in. Load from the real charger anyway.
+                if (rm == null) rm = ResourceManager.Find();
+                if (rm != null && !rm.IsFull(Res.LoadedRounds))
+                {
+                    if (recipe != null)
+                    {
+                        foreach (var cost in recipe.inputs) if (rm.Has(cost.res, cost.amount)) rm.TrySpend(cost.res, cost.amount);
+                        foreach (var o in recipe.outputs) rm.Add(o.res, o.amount);
+                    }
+                    else rm.Add(Res.LoadedRounds, rm.Max(Res.LoadedRounds));
+                    loaded = true;
+                }
+            }
+            if (loaded)
             {
                 blessedMagazine = useBlessed;
                 powderIn = false;
