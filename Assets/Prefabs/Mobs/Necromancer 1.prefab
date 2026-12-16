@@ -1707,6 +1707,9 @@ GameObject:
   - component: {fileID: 1758102692976066886}
   - component: {fileID: 8708718650991755772}
   - component: {fileID: 4214087065052975462}
+  - component: {fileID: -8983321672524633635}
+  - component: {fileID: 8905719744790259844}
+  - component: {fileID: 4062653178471148216}
   m_Layer: 0
   m_Name: Necromancer 1
   m_TagString: Mob
@@ -1805,6 +1808,7 @@ MonoBehaviour:
   waypointThreshold: 0.5
   animator: {fileID: 0}
   animationBlend: 4
+  body: {fileID: 4062653178471148216}
   idealMinDistance: 8
   idealMaxDistance: 14
   rotationSpeed: 6
@@ -1834,6 +1838,82 @@ CapsuleCollider:
   m_Height: 2.447113
   m_Direction: 1
   m_Center: {x: 0, y: 0.7235565, z: 0}
+--- !u!114 &-8983321672524633635
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669113501039889561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 188b1b9df8a47994e908a1dbda896a93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MonsterKind
+  kind: 2
+--- !u!114 &8905719744790259844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669113501039889561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea8f405707290d54faacca5ea84e2d6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MobHittable
+  damageScale: 10
+  fxHurt: {fileID: 0}
+--- !u!23 &4062653178471148216
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669113501039889561}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &687109916777364571
 GameObject:
   m_ObjectHideFlags: 0

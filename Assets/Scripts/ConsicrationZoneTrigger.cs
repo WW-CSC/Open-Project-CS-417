@@ -15,12 +15,10 @@ public class ConsicrationZoneTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log(IsTagged(other, playerTag));
         if (IsTagged(other, mobTag))
             wellController.RegisterMob(other);
         else if (IsTagged(other, playerTag))
             wellController.RegisterPlayer(other);
-        Debug.Log(wellController.IsPlayerInZone);
     }
 
     private void OnTriggerExit(Collider other)

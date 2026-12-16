@@ -10,7 +10,6 @@ public class MobAggroScript : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log("eventCollision");
         if (hasTriggered && triggerOnce) return;
 
         if (other.CompareTag("Player"))

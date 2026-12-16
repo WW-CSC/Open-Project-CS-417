@@ -30,6 +30,15 @@ namespace Venatio
             // The water does not stir: this charger is already blessed.
             if (c.blessed) { Feedback.PlayIf(errAlreadyBlessed); return; }
 
+            if (c.physical)
+            {
+                // Mark it first, so the ChargerRack never sees one blessed charger "missing" and spawns another.
+                c.SetBlessed(true);
+                if (recipe != null && !recipe.TryCraft()) { c.SetBlessed(false); return; }
+                Feedback.PlayIf(fxBlessGlow);
+                return;
+            }
+
             if (recipe == null || recipe.TryCraft())
             {
                 c.Refresh();

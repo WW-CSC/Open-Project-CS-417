@@ -2,13 +2,14 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using Venatio;
 
 [RequireComponent(typeof(Collider))]
 [RequireComponent(typeof(XRSimpleInteractable))]
 public class Shrine : MonoBehaviour
 {
     [Header("Blessing Settings")]
-    public Weapon targetWeapon;
+    ResourceManager rm;
 
     [Tooltip("How much extra damage the blessing adds.")]
     public float extraDamage = 15f;
@@ -26,9 +27,6 @@ public class Shrine : MonoBehaviour
     {
         GetComponent<Collider>().isTrigger = false;
         interactable = GetComponent<XRSimpleInteractable>();
-
-        if (blessedVfxOnWeapon != null)
-            blessedVfxOnWeapon.SetActive(false);
     }
 
     private void OnEnable()
@@ -43,23 +41,12 @@ public class Shrine : MonoBehaviour
 
     private void OnShrineClicked(SelectEnterEventArgs args)
     {
-        if (targetWeapon == null) return;
-        Debug.Log(targetWeapon.bonusDamage);
-        targetWeapon.Bless(extraDamage);
-        Debug.Log(targetWeapon.bonusDamage);
-        if (targetWeapon.TryGetComponent<Blessed>(out var glowController))
-        {
-            glowController.EnableGlow();
-        }
-
-        if (blessedVfxOnWeapon != null)
-            blessedVfxOnWeapon.SetActive(true);
-
-        onShrineActivated?.Invoke();
-
+        Debug.Log("Clicked");
+        var resources = ResourceManager.Find();
+        resources.Add(Res.HolyWater, resources.Max(Res.HolyWater));
+        Debug.Log("Clicked");
         if (!string.IsNullOrEmpty(thresholdId))
             ThresholdManager.Complete(thresholdId);
-        Debug.Log(targetWeapon.bonusDamage);
 
     }
 }

@@ -1,7 +1,8 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class Mob : MonoBehaviour
+public class Mob : MonoBehaviour, Venatio.IHittable
 {
     public float maxHealth = 30f;
     public float health;
@@ -30,6 +31,10 @@ public class Mob : MonoBehaviour
     Vector3 healthBarFullScale;
     bool dead;
     float vert;
+
+    public Renderer body;
+    Color baseColor;
+    Coroutine flashing;
 
     void Start()
     {
@@ -129,12 +134,31 @@ public class Mob : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float amount)
+	public void TakeDamage(float amount)
     {
         if (dead) return;
         health -= amount;
         if (health <= 0f) Die();
     }
+
+	public void TakeHit(float amount, bool blessed)
+        {
+            if (dead) return;
+            health -= amount;
+            Debug.Log($"{name} took {amount} ({(blessed ? "blessed" : "plain")}), Health {health}");
+            if (flashing != null) StopCoroutine(flashing);
+            flashing = StartCoroutine(Flash(blessed ? new Color(1f, 0.8f, 0.2f) : new Color(0.8f, 0.1f, 0.05f)));
+            if (health <= 0f) Die();
+        }
+
+        IEnumerator Flash(Color c)
+        {
+            if (dead) yield break;
+            body.material.color = c;
+            yield return new WaitForSeconds(0.12f);
+            body.material.color = baseColor;
+        }
+
 
     void Die()
     {

@@ -66,7 +66,6 @@ public class ConsicrationObject : MonoBehaviour
 
         isActivated = true;
         onWellActivated?.Invoke();
-        Debug.Log("selected in XR and activated!");
     }
 
     private void UpdateObjectValue()
@@ -116,7 +115,6 @@ public class ConsicrationObject : MonoBehaviour
         {
             onValueChanged?.Invoke(NormalizedValue);
         }
-        Debug.Log(currentValue);
     }
 
     public void RegisterMob(Collider mob) => mobsInZone.Add(mob);

@@ -85,7 +85,10 @@ namespace Venatio
             Changed?.Invoke(r, s.value, s.max);
         }
 
-        public void Add(Res r, int n) { Set(r, Get(r) + n); }
+        public void Add(Res r, int n) 
+        {   
+            Set(r, Get(r) + n); 
+            }
 
         public bool TrySpend(Res r, int n)
         {

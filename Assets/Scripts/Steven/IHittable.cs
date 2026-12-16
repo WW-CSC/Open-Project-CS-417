@@ -9,7 +9,8 @@ namespace Venatio
         void TakeHit(float amount, bool blessed);
     }
 
-    public enum Monster { Any, Husk, Sbilf, Strega, LupoMannaro }
+    // Add new kinds at the END only: Unity stores enums as numbers.
+    public enum Monster { Any, Husk, Sbilf, Strega, LupoMannaro, Demon }
 
     public enum ProjectileKind { Lead, Blessed, HolyWater }
 }
