@@ -5,11 +5,13 @@ using UnityEngine.Rendering;
 namespace Venatio
 {
     /// <summary>
-    /// Black-powder smoke. Every shot throws a thick cloud out of the muzzle that slows almost at once,
-    /// swells and drifts up, and a small puff rises off the priming pan. The barrel then keeps smoking,
-    /// thicker the faster Loaded Rounds are spent (particle emission rate tracking).
-    /// The look is set up at Play: a billowing smoke texture is generated in code (no imported art),
-    /// and the cloud is a second particle system built under the barrel smoke.
+    /// Black-powder smoke, as period accounts describe it: a dense, off-white cloud (the potassium salts in
+    /// the residue make it pale, not dark) thrown a metre or two ahead of the muzzle, where it stalls,
+    /// swells to a metre or more across and hangs for several seconds before drifting up. Burning grains
+    /// leave the muzzle as short-lived orange sparks, and the flash pan throws its own small puff.
+    /// A blessed round also scatters gold flecks that glint and drift inside the cloud.
+    /// The barrel keeps smoking afterwards, thicker the faster Loaded Rounds are spent.
+    /// Everything is set up at Play: the smoke and spark textures are generated in code (no imported art).
     /// </summary>
     public class SmokeTracker : MonoBehaviour
     {
@@ -22,30 +24,40 @@ namespace Venatio
 
         [Header("Discharge cloud (one thick burst per shot)")]
         public bool dischargeCloud = true;
-        public int cloudParticles = 26;
-        [Tooltip("Metres per second the smoke leaves the muzzle at, before it stalls.")]
-        public float cloudSpeed = 7f;
-        public Vector2 cloudLifetime = new Vector2(3f, 6f);
-        public Vector2 cloudStartSize = new Vector2(0.1f, 0.22f);
-        [Tooltip("How many times bigger a cloud puff is at the end of its life.")]
-        public float cloudGrowth = 7f;
+        public int cloudParticles = 34;
+        [Tooltip("Metres per second the smoke leaves the muzzle at, before it stalls (11 throws the cloud about 1.5 to 2 m).")]
+        public float cloudSpeed = 11f;
+        [Tooltip("Seconds a cloud puff lives. Black-powder smoke hangs for a long time in still air.")]
+        public Vector2 cloudLifetime = new Vector2(5f, 10f);
+        public Vector2 cloudStartSize = new Vector2(0.12f, 0.25f);
+        [Tooltip("How many times bigger a cloud puff is at the end of its life (8 gives puffs of about 1 to 2 m).")]
+        public float cloudGrowth = 8f;
         [Tooltip("Optional: the flash pan. A small puff rises from it on every shot.")]
         public Transform pan;
-        public int panParticles = 6;
+        public int panParticles = 8;
+
+        [Header("Sparks")]
+        [Tooltip("Burning powder grains thrown out of the muzzle on every shot.")]
+        public int emberCount = 14;
+        public Color emberColor = new Color(1f, 0.55f, 0.15f, 1f);
+        [Tooltip("Gold flecks scattered through the cloud when the round came from a blessed charger.")]
+        public int goldFlecks = 45;
+        public Color goldColor = new Color(1f, 0.83f, 0.32f, 1f);
 
         [Header("Look")]
         [Tooltip("Restyle the barrel smoke at Play and give both systems the generated billowing texture.")]
         public bool realisticLook = true;
-        public Color smokeLight = new Color(0.80f, 0.79f, 0.76f, 0.85f);
-        public Color smokeDark = new Color(0.55f, 0.55f, 0.53f, 0.70f);
+        [Tooltip("Black-powder smoke is pale: off-white to light grey.")]
+        public Color smokeLight = new Color(0.94f, 0.93f, 0.90f, 0.85f);
+        public Color smokeDark = new Color(0.76f, 0.76f, 0.74f, 0.70f);
         [Tooltip("A particle never fills more of the view than this (keeps the frame rate up when you walk into the cloud).")]
         [Range(0.1f, 1f)] public float maxScreenSize = 0.6f;
 
         readonly List<float> shots = new List<float>();
-        ParticleSystem cloud;
-        Material material;
+        ParticleSystem cloud, embers, gold;
+        Material material, sparkMaterial;
 
-        static Texture2D sharedTexture;
+        static Texture2D sharedTexture, sparkTexture;
 
         public int RecentShots => shots.Count;
 
@@ -55,16 +67,24 @@ namespace Venatio
             material = BuildMaterial();
             if (realisticLook) StyleWisp();
             if (dischargeCloud) cloud = BuildCloud();
+            sparkMaterial = BuildSparkMaterial();
+            if (emberCount > 0) embers = BuildSparks("Muzzle Embers", false);
+            if (goldFlecks > 0) gold = BuildSparks("Blessed Gold Flecks", true);
         }
 
         void OnDestroy()
         {
             if (material != null && realisticLook) Destroy(material);
+            if (sparkMaterial != null) Destroy(sparkMaterial);
         }
 
-        public void RegisterShot()
+        public void RegisterShot() { RegisterShot(false); }
+
+        /// <summary>Call once per shot. blessed = the round came from a blessed charger.</summary>
+        public void RegisterShot(bool blessed)
         {
             shots.Add(Time.time);
+            EmitSparks(blessed);
             if (cloud == null) return;
 
             cloud.Emit(cloudParticles);
@@ -262,6 +282,156 @@ namespace Venatio
             ts.animation = ParticleSystemAnimationType.WholeSheet;
             ts.cycleCount = 1;
             ts.frameOverTime = new ParticleSystem.MinMaxCurve(0f, 0.999f);   // each puff keeps one random tile
+        }
+
+        // ---------------- sparks ----------------
+
+        void EmitSparks(bool blessed)
+        {
+            if (smoke == null) return;
+            Transform m = smoke.transform;
+            var ep = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+
+            if (embers != null)
+            {
+                for (int i = 0; i < emberCount; i++)
+                {
+                    Vector3 dir = (m.forward + Random.insideUnitSphere * 0.18f).normalized;
+                    ep.position = m.position;
+                    ep.velocity = dir * Random.Range(4f, 10f);
+                    ep.startSize = Random.Range(0.006f, 0.014f);
+                    ep.startLifetime = Random.Range(0.15f, 0.5f);
+                    ep.startColor = Color.Lerp(emberColor, Color.white, Random.Range(0f, 0.35f));
+                    embers.Emit(ep, 1);
+                }
+            }
+
+            if (blessed && gold != null)
+            {
+                for (int i = 0; i < goldFlecks; i++)
+                {
+                    Vector3 dir = (m.forward + Random.insideUnitSphere * 0.45f).normalized;
+                    ep.position = m.position + Random.insideUnitSphere * 0.03f;
+                    ep.velocity = dir * Random.Range(1f, 9f);
+                    ep.startSize = Random.Range(0.008f, 0.02f);
+                    ep.startLifetime = Random.Range(2f, 4.5f);
+                    ep.startColor = Color.Lerp(goldColor, Color.white, Random.Range(0f, 0.3f));
+                    gold.Emit(ep, 1);
+                }
+            }
+        }
+
+        Material BuildSparkMaterial()
+        {
+            var r = smoke.GetComponent<ParticleSystemRenderer>();
+            Material baseMat = r != null ? r.sharedMaterial : null;
+            Material m;
+            if (baseMat != null) m = new Material(baseMat);
+            else
+            {
+                var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (sh == null) return null;
+                m = new Material(sh);
+            }
+            m.name = "Powder Sparks (generated)";
+            m.mainTexture = SparkTexture();
+            // Additive, so sparks and gold flecks glow over the smoke.
+            if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+            if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 2f);
+            if (m.HasProperty("_SrcBlend")) m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (m.HasProperty("_DstBlend")) m.SetFloat("_DstBlend", (float)BlendMode.One);
+            if (m.HasProperty("_SrcBlendAlpha")) m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            if (m.HasProperty("_DstBlendAlpha")) m.SetFloat("_DstBlendAlpha", (float)BlendMode.One);
+            if (m.HasProperty("_ZWrite")) m.SetFloat("_ZWrite", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            m.renderQueue = (int)RenderQueue.Transparent + 10;
+            return m;
+        }
+
+        ParticleSystem BuildSparks(string name, bool isGold)
+        {
+            var go = new GameObject(name);
+            go.layer = smoke.gameObject.layer;
+            go.transform.SetParent(smoke.transform, false);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.duration = 1f;
+            main.loop = true;
+            main.playOnAwake = true;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Local;
+            main.gravityModifier = isGold ? -0.02f : 0.35f;   // embers fall, gold drifts with the smoke
+            main.maxParticles = isGold ? 400 : 200;
+
+            var em = ps.emission;
+            em.enabled = true;
+            em.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.enabled = false;
+
+            var lim = ps.limitVelocityOverLifetime;
+            lim.enabled = true;
+            lim.limit = new ParticleSystem.MinMaxCurve(isGold ? 0.25f : 1.5f);
+            lim.dampen = isGold ? 0.12f : 0.06f;
+
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var gr = new Gradient();
+            gr.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                isGold
+                    ? new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.05f), new GradientAlphaKey(0.8f, 0.7f), new GradientAlphaKey(0f, 1f) }
+                    : new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.9f, 0.5f), new GradientAlphaKey(0f, 1f) });
+            col.color = new ParticleSystem.MinMaxGradient(gr);
+
+            if (isGold)
+            {
+                // Glints: noise in space makes each fleck swell and shrink on its own beat, and keeps it drifting.
+                var noise = ps.noise;
+                noise.enabled = true;
+                noise.strength = 0.25f;
+                noise.frequency = 2.5f;
+                noise.scrollSpeed = 1.5f;
+                noise.damping = true;
+                noise.sizeAmount = new ParticleSystem.MinMaxCurve(1f);
+                noise.quality = ParticleSystemNoiseQuality.Medium;
+            }
+
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            if (sparkMaterial != null) r.sharedMaterial = sparkMaterial;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.maxParticleSize = 0.05f;
+
+            ps.Play();
+            return ps;
+        }
+
+        /// <summary>A small soft dot with a bright core, for sparks and gold flecks.</summary>
+        static Texture2D SparkTexture()
+        {
+            if (sparkTexture != null) return sparkTexture;
+            const int n = 32;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                float r = Mathf.Sqrt(u * u + v * v);
+                float a = Mathf.Clamp01(Mathf.Exp(-r * r * 6f) + 0.6f * Mathf.Exp(-r * r * 40f));
+                if (r > 0.98f) a = 0f;
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(255f * a));
+            }
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "Generated Spark", wrapMode = TextureWrapMode.Clamp };
+            t.SetPixels32(px);
+            t.Apply(true, true);
+            sparkTexture = t;
+            return t;
         }
 
         static Gradient FadeGradient()

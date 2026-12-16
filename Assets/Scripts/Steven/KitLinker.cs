@@ -45,6 +45,16 @@ namespace Venatio
         public int shrineBlessedChargers = 2;
         public bool shrineHeals = true;
 
+        [Header("Monsters")]
+        [Tooltip("Let the player's capsule pass through monsters and never stand on them (StayGrounded on the XR Origin).")]
+        public bool keepPlayerGrounded = true;
+        [Tooltip("Give every monster a MiracleTarget so Justin's psalter miracles reach it.")]
+        public bool miracleTargets = true;
+
+        [Header("Reconsecration")]
+        [Tooltip("Show the gold ASPERGES ME screen when a holy well or church in this scene is reconsecrated.")]
+        public bool reconsecrationScreen = true;
+
         [Header("Outlines")]
         [Tooltip("Add an Outliner to every Mob, Shrine, chapel and pickup that has none (checked every second, so spawned monsters get one too).")]
         public bool autoOutlines = true;
@@ -52,12 +62,14 @@ namespace Venatio
 
         XROrigin origin;
         Transform shrinePoint;
+        StayGrounded grounded;
+        readonly System.Collections.Generic.HashSet<Mob> seenMobs = new System.Collections.Generic.HashSet<Mob>();
 
         void Awake()
         {
-            origin = FindFirstObjectByType<XROrigin>();
-            var vignette = FindFirstObjectByType<TunnelingVignetteController>();
-            var pistol = FindFirstObjectByType<KalthoffPistol>();
+            origin = FindAnyObjectByType<XROrigin>();
+            var vignette = FindAnyObjectByType<TunnelingVignetteController>();
+            var pistol = FindAnyObjectByType<KalthoffPistol>();
 
             if (linkRig)
             {
@@ -88,7 +100,7 @@ namespace Venatio
                 Transform hand = leftHand;
                 if (hand == null)
                 {
-                    var ft = FindFirstObjectByType<Fingertip>();
+                    var ft = FindAnyObjectByType<Fingertip>();
                     if (ft != null) hand = ft.hand;
                 }
                 if (hand == null && origin != null)
@@ -110,9 +122,15 @@ namespace Venatio
                 if (pin.holster == null) pin.holster = pistolHolster;
             }
 
-            if (addHealthBridge && FindFirstObjectByType<PlayerHealthBridge>() == null)
+            if (keepPlayerGrounded && origin != null && origin.GetComponent<CharacterController>() != null)
             {
-                var p = FindFirstObjectByType<Player>();
+                grounded = origin.GetComponent<StayGrounded>();
+                if (grounded == null) grounded = origin.gameObject.AddComponent<StayGrounded>();
+            }
+
+            if (addHealthBridge && FindAnyObjectByType<PlayerHealthBridge>() == null)
+            {
+                var p = FindAnyObjectByType<Player>();
                 if (p != null) p.gameObject.AddComponent<PlayerHealthBridge>();
             }
 
@@ -133,7 +151,7 @@ namespace Venatio
                 shrinePoint = new GameObject("Checkpoint (last shrine)").transform;
                 var cp = shrinePoint.gameObject.AddComponent<Checkpoint>();
                 cp.radius = 0f;
-                foreach (var s in FindObjectsByType<Shrine>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var s in SceneFind.All<Shrine>(true))
                 {
                     var xi = s.GetComponent<XRSimpleInteractable>();
                     if (xi == null) continue;
@@ -141,7 +159,24 @@ namespace Venatio
                     xi.selectEntered.AddListener(_ => OnShrine(shrine));
                 }
             }
-            if (autoOutlines) StartCoroutine(OutlineLoop());
+            if (reconsecrationScreen)
+            {
+                foreach (var w in SceneFind.All<ConsicrationObject>(true))
+                {
+                    var well = w;
+                    well.onWellRestored.AddListener(() => DeathScreen.Reconsecrated());
+                }
+                foreach (var w in SceneFind.All<HolyWell>(true))
+                    w.onConsecrated.AddListener(() => DeathScreen.Reconsecrated());
+            }
+
+            if (autoOutlines)
+            {
+                // Shrines and chapels do not come and go: outline them once.
+                foreach (var s in SceneFind.All<Shrine>()) AddOutline(s, OutlineCategory.Shrine);
+                foreach (var c in SceneFind.All<ChapelSaveInteractable>()) AddOutline(c, OutlineCategory.Shrine);
+            }
+            StartCoroutine(WatchLoop());
         }
 
         void OnShrine(Shrine s)
@@ -177,16 +212,27 @@ namespace Venatio
             return f.sqrMagnitude > 0.001f ? Quaternion.LookRotation(f) : Quaternion.identity;
         }
 
-        IEnumerator OutlineLoop()
+        // One slow sweep for things that spawn during play (monsters, dropped chargers, pickups).
+        // Every two seconds, not every frame, so it never shows up as a hitch.
+        IEnumerator WatchLoop()
         {
-            var wait = new WaitForSeconds(1f);
+            var wait = new WaitForSeconds(2f);
             while (true)
             {
-                foreach (var m in FindObjectsByType<Mob>(FindObjectsSortMode.None)) AddOutline(m, OutlineCategory.Monster);
-                foreach (var s in FindObjectsByType<Shrine>(FindObjectsSortMode.None)) AddOutline(s, OutlineCategory.Shrine);
-                foreach (var c in FindObjectsByType<ChapelSaveInteractable>(FindObjectsSortMode.None)) AddOutline(c, OutlineCategory.Shrine);
-                foreach (var c in FindObjectsByType<Charger>(FindObjectsSortMode.None)) AddOutline(c, OutlineCategory.Loot);
-                foreach (var p in FindObjectsByType<ResourcePickup>(FindObjectsSortMode.None)) AddOutline(p, OutlineCategory.Loot);
+                foreach (var m in SceneFind.All<Mob>())
+                {
+                    if (m == null || !seenMobs.Add(m)) continue;
+                    if (autoOutlines) AddOutline(m, OutlineCategory.Monster);
+                    if (grounded != null) grounded.Ignore(m);
+                    if (miracleTargets && m.GetComponent<MobMiracleReceiver>() == null)
+                        m.gameObject.AddComponent<MobMiracleReceiver>();   // adds the MiracleTarget too
+                }
+                if (autoOutlines)
+                {
+                    yield return null;   // spread the work over two frames
+                    foreach (var c in SceneFind.All<Charger>()) if (!c.Spent) AddOutline(c, OutlineCategory.Loot);
+                    foreach (var p in SceneFind.All<ResourcePickup>()) AddOutline(p, OutlineCategory.Loot);
+                }
                 yield return wait;
             }
         }

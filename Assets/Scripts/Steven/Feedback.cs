@@ -46,6 +46,9 @@ namespace Venatio
         float nextPlay;
         float nextVoice;
 
+        [Tooltip("Log every play to the Console (slow on the headset; on only while debugging).")]
+        public static bool logPlays = false;
+
         public static void PlayIf(Feedback f)
         {
             if (f != null) f.Play();
@@ -61,7 +64,7 @@ namespace Venatio
         {
             if (Time.time < nextPlay) return;
             nextPlay = Time.time + cooldown;
-            Debug.Log("Feedback played: " + name, this);
+            if (logPlays) Debug.Log("Feedback played: " + name, this);
 
             AudioClip clip = (clips != null && clips.Length > 0) ? clips[Random.Range(0, clips.Length)] : ToneClip(fallbackTone);
             if (clip != null) OneShot(clip, transform.position, volume, Random.Range(pitch.x, pitch.y), output, 1f);

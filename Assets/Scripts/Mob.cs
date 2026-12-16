@@ -17,6 +17,10 @@ public class Mob : MonoBehaviour, Venatio.IHittable
     public Transform target;
     private NavMeshAgent agent;
     public float attackRange = 2f;
+    [Tooltip("Seconds between path updates while chasing (also re-paths at once if the target moves half a metre).")]
+    public float repathInterval = 0.2f;
+    float nextRepath;
+    Vector3 lastGoal = new Vector3(float.MaxValue, 0f, 0f);
 
     [Header("Patrol Settings")]
     public Transform[] waypoints;
@@ -78,7 +82,13 @@ public class Mob : MonoBehaviour, Venatio.IHittable
             Animate(moving);
             return;
         }
-        agent.SetDestination(target.position);
+        // Re-path a few times a second, or when the target has moved, instead of every frame.
+        if (Time.time >= nextRepath || (target.position - lastGoal).sqrMagnitude > 0.25f)
+        {
+            agent.SetDestination(target.position);
+            lastGoal = target.position;
+            nextRepath = Time.time + repathInterval;
+        }
         Vector3 toGoal = transform.position - target.position;
         distanceToTarget = toGoal.magnitude;
 

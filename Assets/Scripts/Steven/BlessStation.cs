@@ -24,7 +24,7 @@ namespace Venatio
         void OnDip(GameObject go)
         {
             var c = go.GetComponentInParent<Charger>();
-            if (c == null) return;
+            if (c == null || c.Spent) return;
             if (well != null && !well.Consecrated) { Feedback.PlayIf(errUnconsecrated); return; }
 
             // The water does not stir: this charger is already blessed.

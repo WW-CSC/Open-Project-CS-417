@@ -65,6 +65,7 @@ namespace Venatio
             if (vignette != null)
             {
                 vignette.defaultParameters.apertureSize = HuntSettings.VignetteAperture;
+                vignette.defaultParameters.featheringEffect = HuntSettings.VignetteSoftness;
                 foreach (var p in vignette.locomotionVignetteProviders)
                     if (p != null && p.overrideDefaultParameters) p.overrideDefaultParameters = false;
             }

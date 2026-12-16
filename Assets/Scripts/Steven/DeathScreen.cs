@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -10,14 +11,17 @@ namespace Venatio
     public enum DeathKind { Slain, SelfInflicted }
 
     /// <summary>
-    /// The three full-view screens: death, self-inflicted death, and reconsecration (respawn).
-    /// Builds its own UI at runtime in front of the camera, so nothing has to be laid out by hand.
+    /// The full-view screens, all in Latin: death (MORTUUS ES), self-inflicted death (ab incursu...),
+    /// the resurrection screen after either (ASPERGES ME on black; switched off by default but kept),
+    /// and the reconsecration screen (ASPERGES ME in gold over a dimmed world) when a holy well or
+    /// church is reconsecrated. Builds its own UI at runtime in front of the camera.
     ///
-    /// While a screen is up the camera draws only the UI layer on black, the world is paused
+    /// While a death screen is up the camera draws only the UI layer on black, the world is paused
     /// (Time.timeScale = 0) and every sound is paused except this script's own.
+    /// The reconsecration screen does not pause anything.
     ///
-    /// Call DeathScreen.Die(DeathKind.Slain) from anywhere. If no DeathScreen is in the scene,
-    /// one is made with default settings.
+    /// Call DeathScreen.Die(DeathKind.Slain) or DeathScreen.Reconsecrated() from anywhere.
+    /// If no DeathScreen is in the scene, one is made with default settings.
     /// </summary>
     public class DeathScreen : MonoBehaviour
     {
@@ -36,17 +40,30 @@ namespace Venatio
         public TMP_FontAsset titleFont;
         public TMP_FontAsset bodyFont;
         public Color deathWhite = new Color(0.92f, 0.9f, 0.86f);
-        public Color inkBrown = new Color(0.55f, 0.18f, 0.12f);
+        [Tooltip("The question mark on the death screen.")]
+        public Color questionRed = new Color(0.8f, 0.06f, 0.04f);
+        [Tooltip("All the text on the self-inflicted death screen.")]
+        public Color darkRed = new Color(0.5f, 0.04f, 0.03f);
         public Color gold = new Color(0.86f, 0.68f, 0.32f);
-        public Color footerGrey = new Color(0.55f, 0.55f, 0.55f);
         [Tooltip("How far in front of the eyes the text floats.")]
         public float textDistance = 1.6f;
 
         [Header("Sound (record or pick your own; all optional)")]
         public AudioClip deathBell;
         public AudioClip selfInflictedSound;
+        [Tooltip("Played with the resurrection screen (only if it is shown).")]
         public AudioClip reconsecrateSound;
+        [Tooltip("A choir, organ or bell for the reconsecration of a well or church. Pick a recording you have the rights to.")]
+        public AudioClip reconsecrateChoir;
         [Range(0f, 1f)] public float volume = 0.8f;
+
+        [Header("Resurrection screen (after death)")]
+        [Tooltip("Off: after a death the player simply wakes at the last checkpoint. The screen's code is kept.")]
+        public bool showResurrectionScreen = false;
+
+        [Header("Reconsecration screen (well or church)")]
+        [Range(0f, 1f)] public float dimAmount = 0.6f;
+        public float reconsecrateHoldTime = 4f;
 
         [Header("Timing (seconds)")]
         public float slainHold = 6.5f;
@@ -55,6 +72,7 @@ namespace Venatio
         public float fadeIn = 1.5f;
 
         bool busy;
+        Coroutine blessing;
         Camera cam;
         int savedMask;
         CameraClearFlags savedClear;
@@ -87,10 +105,25 @@ namespace Venatio
             Instance = null;
         }
 
+        /// <summary>The gold ASPERGES ME over a dimmed world, with the choir. For a well or church made holy again.</summary>
+        public static void Reconsecrated()
+        {
+            if (Instance == null) new GameObject("Death Screen (auto)").AddComponent<DeathScreen>();
+            Instance.StartReconsecration();
+        }
+
         public void StartDeath(DeathKind kind)
         {
             if (busy) return;
+            if (blessing != null) { StopCoroutine(blessing); blessing = null; }
             StartCoroutine(Run(kind));
+        }
+
+        public void StartReconsecration()
+        {
+            if (busy) return;
+            if (blessing != null) StopCoroutine(blessing);
+            blessing = StartCoroutine(Blessing());
         }
 
         IEnumerator Run(DeathKind kind)
@@ -131,33 +164,22 @@ namespace Venatio
             Set(title, "MORTUUS ES", deathWhite, 110, titleFont);
             yield return Fade(title, 0f, 1f, 1.2f);
             yield return Wait(1.0f);
-            Set(sub, "post hoc autem iudicium", deathWhite, 56, bodyFont);
+            // The "?" is in the line from the start, fully see-through, so the centred line never shifts.
+            Set(sub, QuestionLine(0), deathWhite, 56, bodyFont);
             yield return Fade(sub, 0f, 1f, 1.5f);
             yield return Wait(0.9f);
-            sub.text = "post hoc autem iudicium<alpha=#00>?";
             yield return FadeQuestionMark(1.2f);
-            Set(footer, "and after this, judgment?", footerGrey, 34, bodyFont);
-            yield return Fade(footer, 0f, 1f, 1f);
-            yield return Wait(Mathf.Max(0f, slainHold - 6.2f));
+            yield return Wait(Mathf.Max(0f, slainHold - 5.2f));
             yield return FadeAll(1.2f);
         }
 
         IEnumerator SelfInflicted()
         {
-            // No bell, no title. A long silence first.
-            yield return Wait(2.0f);
+            // No bell, no fade-in: the question is simply there.
             Play(selfInflictedSound);
-            Set(sub, "ab incursu, et daemonio meridiano", inkBrown, 56, bodyFont);
-            yield return Fade(sub, 0f, 1f, 2.0f);
-            Set(footer, "Psalm XC: of invasion, or of the noonday devil", footerGrey, 30, bodyFont);
-            yield return Fade(footer, 0f, 1f, 1.2f);
-            yield return Wait(2.0f);
-            yield return FadeAll(1.5f);
-            Set(title, "Quis te reducet?", deathWhite, 96, titleFont);
-            yield return Fade(title, 0f, 1f, 2.0f);
-            Set(footer, "Who will bring you home?", footerGrey, 34, bodyFont);
-            yield return Fade(footer, 0f, 1f, 1.2f);
-            yield return Wait(Mathf.Max(1.5f, selfHold - 12f));
+            Set(sub, "Quis te reducet?", darkRed, 96, titleFont);   // the middle line, so it sits at eye level
+            sub.alpha = 1f;
+            yield return Wait(Mathf.Max(3f, selfHold - 2f));
             yield return FadeAll(1.5f);
         }
 
@@ -175,15 +197,8 @@ namespace Venatio
                 if (kind == DeathKind.SelfInflicted && selfInflictedClearsFides) rm.Set(Res.Fides, 0);
             }
 
-            Play(reconsecrateSound);
-            Set(title, "ASPERGES ME", gold, 104, titleFont);
-            yield return Fade(title, 0f, 1f, 1.2f);
-            Set(sub, "Domine, hyssopo, et mundabor", gold, 52, bodyFont);
-            yield return Fade(sub, 0f, 1f, 1.2f);
-            Set(footer, "Thou shalt sprinkle me with hyssop, O Lord, and I shall be cleansed.", footerGrey, 30, bodyFont);
-            yield return Fade(footer, 0f, 1f, 1f);
-            yield return Wait(reconsecrateHold);
-            yield return FadeAll(1f);
+            if (showResurrectionScreen) yield return ResurrectionText();
+            else yield return Wait(0.5f);
 
             if (!moved)
             {
@@ -208,13 +223,67 @@ namespace Venatio
             }
         }
 
+        IEnumerator ResurrectionText()
+        {
+            Play(reconsecrateSound);
+            Set(title, "ASPERGES ME", gold, 104, titleFont);
+            yield return Fade(title, 0f, 1f, 1.2f);
+            Set(sub, "Domine, hyssopo, et mundabor", gold, 52, bodyFont);
+            yield return Fade(sub, 0f, 1f, 1.2f);
+            yield return Wait(reconsecrateHold);
+            yield return FadeAll(1f);
+        }
+
+        // The well or church is holy again: dim the world, gold Latin, the choir. Nothing pauses.
+        IEnumerator Blessing()
+        {
+            BuildIfNeeded();
+            if (cam == null) { blessing = null; yield break; }
+            blackCanvas.gameObject.SetActive(true);
+            textCanvas.gameObject.SetActive(true);
+            Clear();
+            black.color = new Color(0f, 0f, 0f, 0f);
+            if (reconsecrateChoir != null) voice.PlayOneShot(reconsecrateChoir, volume);
+
+            Set(title, "ASPERGES ME", gold, 104, titleFont);
+            Set(sub, "Domine, hyssopo, et mundabor", gold, 52, bodyFont);
+            float t = 0f;
+            while (t < 1.2f)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(t / 1.2f);
+                black.color = new Color(0f, 0f, 0f, dimAmount * k);
+                title.alpha = k;
+                sub.alpha = Mathf.Clamp01(k * 1.5f - 0.5f);
+                yield return null;
+            }
+            yield return Wait(reconsecrateHoldTime);
+            t = 0f;
+            while (t < 1.5f)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = 1f - Mathf.Clamp01(t / 1.5f);
+                black.color = new Color(0f, 0f, 0f, dimAmount * k);
+                title.alpha = k;
+                sub.alpha = k;
+                yield return null;
+            }
+            Clear();
+            if (!busy)
+            {
+                blackCanvas.gameObject.SetActive(false);
+                textCanvas.gameObject.SetActive(false);
+            }
+            blessing = null;
+        }
+
         // ---------------- respawn ----------------
 
         bool MovePlayerToCheckpoint()
         {
             Transform cp = Checkpoint.Current;
             if (cp == null) return false;
-            if (origin == null) origin = FindFirstObjectByType<XROrigin>();
+            if (origin == null) origin = FindAnyObjectByType<XROrigin>();
             if (origin == null) return false;
 
             var cc = origin.GetComponent<CharacterController>();
@@ -226,7 +295,7 @@ namespace Venatio
 
             if (clearMonstersRadius > 0f)
             {
-                foreach (var mob in FindObjectsByType<Mob>(FindObjectsSortMode.None))
+                foreach (var mob in SceneFind.All<Mob>())
                     if (mob != null && Vector3.Distance(mob.transform.position, cp.position) < clearMonstersRadius)
                         Destroy(mob.gameObject);
             }
@@ -267,6 +336,10 @@ namespace Venatio
             black = bgo.GetComponent<Image>();
             black.color = Color.black;
             black.raycastTarget = false;
+            // Draw over anything in front of the eyes (needed when the world stays visible behind the dim).
+            var over = new Material(Graphic.defaultGraphicMaterial);
+            over.SetInt("unity_GUIZTestMode", (int)CompareFunction.Always);
+            black.material = over;
 
             textCanvas = MakeCanvas("Death Text", textDistance, 32001, ui, 0.001f * textDistance / 1.6f, 3000);
             // 1 unit = 1 mm at 1.6 m. A 110-unit title is 11 cm tall there.
@@ -304,6 +377,7 @@ namespace Venatio
             var t = go.GetComponent<TextMeshProUGUI>();
             t.alignment = TextAlignmentOptions.Center;
             t.raycastTarget = false;
+            t.richText = true;
             t.text = "";
             return t;
         }
@@ -319,6 +393,7 @@ namespace Venatio
         void Set(TextMeshProUGUI t, string text, Color col, float size, TMP_FontAsset font)
         {
             if (font != null) t.font = font;
+            if (t.fontMaterial != null) t.fontMaterial.SetInt("unity_GUIZTestMode", (int)CompareFunction.Always);
             t.text = text;
             t.fontSize = size;
             t.color = new Color(col.r, col.g, col.b, 0f);
@@ -342,17 +417,21 @@ namespace Venatio
             t.alpha = to;
         }
 
+        string QuestionLine(int alpha)
+        {
+            return "post hoc autem iudicium<color=#" + ColorUtility.ToHtmlStringRGB(questionRed) + alpha.ToString("X2") + ">?</color>";
+        }
+
         IEnumerator FadeQuestionMark(float time)
         {
             float k = 0f;
             while (k < time)
             {
                 k += Time.unscaledDeltaTime;
-                int a = Mathf.RoundToInt(Mathf.Clamp01(k / time) * 255f);
-                sub.text = "post hoc autem iudicium<alpha=#" + a.ToString("X2") + ">?";
+                sub.text = QuestionLine(Mathf.RoundToInt(Mathf.Clamp01(k / time) * 255f));
                 yield return null;
             }
-            sub.text = "post hoc autem iudicium?";
+            sub.text = QuestionLine(255);
         }
 
         IEnumerator FadeAll(float time)

@@ -6,7 +6,7 @@ namespace Venatio
     /// <summary>
     /// The bandolier. Keeps one physical Charger in a loop for every SpareCharger and BlessedCharger
     /// the player owns: a pickup that adds a charger makes a new one appear in a free loop.
-    /// Chargers are used up by the pistol (KalthoffPistol destroys them), so the rack never removes any.
+    /// Chargers are used up by the pistol (spent ones go dark and leave the bandolier), so the rack never removes any.
     /// Each charger needs a HolsterPin; the rack sets its holster to the loop it was put in.
     /// </summary>
     public class ChargerRack : MonoBehaviour
@@ -60,7 +60,7 @@ namespace Venatio
             foreach (var l in loops)
             {
                 if (l == null) continue;
-                if (!inLoop.TryGetValue(l, out var c) || c == null) return l;
+                if (!inLoop.TryGetValue(l, out var c) || c == null || c.Spent) return l;   // a spent husk frees its loop
             }
             return null;
         }

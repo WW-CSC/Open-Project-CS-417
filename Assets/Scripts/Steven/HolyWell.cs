@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Venatio
 {
@@ -22,6 +23,8 @@ namespace Venatio
         public Feedback fxSaltHiss;
         public Feedback fxWindlass;
         public Feedback errBlackWater;
+        [Tooltip("Raised once when salt consecrates the well (KitLinker shows the reconsecration screen).")]
+        public UnityEvent onConsecrated = new UnityEvent();
 
         public bool Consecrated => state == WellState.Consecrated;
 
@@ -49,6 +52,7 @@ namespace Venatio
             state = WellState.Consecrated;
             Feedback.PlayIf(fxSaltHiss);
             Look();
+            onConsecrated.Invoke();
         }
 
         public void Desecrate()

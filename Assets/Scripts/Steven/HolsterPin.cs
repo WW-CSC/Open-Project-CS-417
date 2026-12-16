@@ -51,7 +51,7 @@ namespace Venatio
         {
             if (ignorePlayerCapsule)
             {
-                var cc = FindFirstObjectByType<CharacterController>();
+                var cc = FindAnyObjectByType<CharacterController>();
                 if (cc != null)
                     foreach (var c in GetComponentsInChildren<Collider>(true))
                         if (c != null) Physics.IgnoreCollision(c, cc);

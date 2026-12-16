@@ -15,6 +15,7 @@ namespace Venatio
         // Comfort
         public static float HeightOffset = 0f;        // metres, -0.5..0.5
         public static float VignetteAperture = 0.7f;  // 1 = no vignette
+        public static float VignetteSoftness = 0.45f; // width of the fade at the vignette edge (XRI default 0.2 looks like a hard black ring)
         // Tolerances
         public static float DashWindow = 0.35f;       // seconds between the two flicks
         public static float SnapRadius = 0.06f;       // metres, charger seating zones

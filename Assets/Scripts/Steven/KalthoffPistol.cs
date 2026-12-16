@@ -105,6 +105,11 @@ namespace Venatio
         public bool blessedMagazine;
 
         public bool LidOpen => buttLid == null || buttLid.IsTilted;
+        /// <summary>Powder is in the butt, waiting for the balls.</summary>
+        public bool PowderIn => powderIn;
+        [Tooltip("A charger whose spout slips out of the butt while being tipped stays seated this long.")]
+        public float unseatGrace = 0.4f;
+        float unseatAt = -1f;
         public bool CapOpen => foreCap != null && foreCap.IsTilted;
         public bool FrizzenOpen => frizzen != null && frizzen.IsTilted;
         public bool BayonetFixed => bayonetSocket != null && bayonetSocket.hasSelection;
@@ -127,6 +132,7 @@ namespace Venatio
 
         void Update()
         {
+            CheckUnseat();
             // A ball tube that was pushed against the closed cap counts once the cap has swung open.
             if (pendingFore == null) return;
             if (Time.time > pendingForeUntil) { pendingFore = null; return; }
@@ -238,7 +244,7 @@ namespace Venatio
                     foreach (var c in ownColliders) if (c != null) Physics.IgnoreCollision(bc, c);
             }
             Feedback.PlayIf(fxFire);
-            if (smoke != null) smoke.RegisterShot();
+            if (smoke != null) smoke.RegisterShot(blessedMagazine);
             if (recoil != null) recoil.Play();
             if (grab != null && grab.firstInteractorSelecting is XRBaseInputInteractor hand) hand.SendHapticImpulse(0.9f, 0.12f);
             onFired.Invoke();
@@ -279,6 +285,9 @@ namespace Venatio
         {
             var c = spout.GetComponentInParent<Charger>();
             if (c == null) return;
+            if (c == seated) { unseatAt = -1f; return; }   // came back within the grace time
+            if (seated != null && seated != c) seated.SeatedIn = null;
+            unseatAt = -1f;
             seated = c;
             c.SeatedIn = this;
             if (!LidOpen && chargerOpensCaps && lidPoke != null) lidPoke.SetOpen(true);
@@ -287,12 +296,17 @@ namespace Venatio
 
         void OnButtExited(GameObject spout)
         {
+            // Tipping the charger swings the spout about; let it slip out for a moment before unseating.
             var c = spout.GetComponentInParent<Charger>();
-            if (c != null && c == seated)
-            {
-                c.SeatedIn = null;
-                seated = null;
-            }
+            if (c != null && c == seated) unseatAt = Time.time + unseatGrace;
+        }
+
+        void CheckUnseat()
+        {
+            if (unseatAt < 0f || Time.time < unseatAt) return;
+            unseatAt = -1f;
+            if (seated != null) seated.SeatedIn = null;
+            seated = null;
         }
 
         /// <summary>Called by the charger when it is tipped while its spout is in the butt.</summary>
