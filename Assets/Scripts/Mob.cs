@@ -39,6 +39,8 @@ public class Mob : MonoBehaviour, Venatio.IHittable
     void Start()
     {
         health = maxHealth;
+        if (body == null) body = GetComponentInChildren<Renderer>();
+        if (body != null) baseColor = body.material.color;
         agent = GetComponent<NavMeshAgent>();
         agent.speed = speed;
         if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -71,10 +73,12 @@ public class Mob : MonoBehaviour, Venatio.IHittable
             Animate(moving);
             return;
         }
-        if (target != null)
+        if (target == null)
         {
-            agent.SetDestination(target.position);
+            Animate(moving);
+            return;
         }
+        agent.SetDestination(target.position);
         Vector3 toGoal = transform.position - target.position;
         distanceToTarget = toGoal.magnitude;
 
@@ -153,7 +157,7 @@ public class Mob : MonoBehaviour, Venatio.IHittable
 
         IEnumerator Flash(Color c)
         {
-            if (dead) yield break;
+            if (dead || body == null) yield break;
             body.material.color = c;
             yield return new WaitForSeconds(0.12f);
             body.material.color = baseColor;

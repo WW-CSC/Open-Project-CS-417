@@ -1122,7 +1122,6 @@ GameObject:
   - component: {fileID: 186698582}
   - component: {fileID: 186698581}
   - component: {fileID: 186698580}
-  - component: {fileID: 186698579}
   - component: {fileID: 186698587}
   - component: {fileID: 186698588}
   m_Layer: 0
@@ -1132,18 +1131,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &186698579
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 186698577}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b421b20319c707c4d902007eb1643b78, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
 --- !u!114 &186698580
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20192,7 +20179,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1642220883}
-  - component: {fileID: 1642220885}
   - component: {fileID: 1642220886}
   m_Layer: 0
   m_Name: Hord Spawner
@@ -20216,18 +20202,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2067932478}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1642220885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1642220882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 41525e860387ec24c8fbcdff3637495f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MobSpawner
 --- !u!114 &1642220886
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23326,7 +23300,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   level1Id: Level1
   level2Id: Level2
-  prefabToSpawn: {fileID: 374289202576707483, guid: 78df1db2fbc8ec64f949fac0c05bf693, type: 3}
+  prefabToSpawn: {fileID: 1407916843364390684, guid: 741ca8400627ead4abd12b62b4075743, type: 3}
   spawnPoint: {fileID: 2118802670}
   otherObjectToGlow: {fileID: 2096247499}
 --- !u!114 &2118802673
@@ -23829,6 +23803,10 @@ PrefabInstance:
     - target: {fileID: 7449161171944053737, guid: 17ea4c1e8d7528b4e90bfad24faddcfd, type: 3}
       propertyPath: m_Name
       value: Holy Well
+      objectReference: {fileID: 0}
+    - target: {fileID: 8142674482411078989, guid: 17ea4c1e8d7528b4e90bfad24faddcfd, type: 3}
+      propertyPath: thresholdId
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 8142674482411078989, guid: 17ea4c1e8d7528b4e90bfad24faddcfd, type: 3}
       propertyPath: onWellRestored.m_PersistentCalls.m_Calls.Array.data[0].m_Target

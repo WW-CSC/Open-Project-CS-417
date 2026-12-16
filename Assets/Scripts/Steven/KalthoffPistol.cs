@@ -72,6 +72,14 @@ namespace Venatio
         [Tooltip("Optional: powder from one charger, balls from another.")]
         public Feedback errWrongCharger;
 
+        [Header("Forgiveness")]
+        [Tooltip("Pushing a charger against a closed butt lid or fore cap pops it open, so a forgotten poke costs a moment instead of a redo.")]
+        public bool chargerOpensCaps = true;
+        [Tooltip("Seconds the ball tube may stay against a cap that is still swinging open and still count.")]
+        public float capGrace = 0.6f;
+        [Tooltip("Shut the butt lid and fore cap by themselves once a reload is complete (firing with the cap open still costs rounds).")]
+        public bool closeCapsAfterReload = true;
+
         [Header("Events (for the tutorial, thresholds and death screen)")]
         public UnityEvent onFired = new UnityEvent();
         public UnityEvent onLeverStroked = new UnityEvent();
@@ -102,6 +110,9 @@ namespace Venatio
         public bool BayonetFixed => bayonetSocket != null && bayonetSocket.hasSelection;
 
         ResourceManager rm;
+        PokeToggle lidPoke, capPoke;
+        Charger pendingFore;
+        float pendingForeUntil;
         Charger seated;
         Charger reloadCharger;   // the charger the current half-done reload came from
         Collider[] ownColliders;
@@ -110,6 +121,19 @@ namespace Venatio
         {
             if (grab == null) grab = GetComponent<XRGrabInteractable>();
             ownColliders = GetComponentsInChildren<Collider>(true);
+            if (buttLid != null) lidPoke = buttLid.GetComponent<PokeToggle>();
+            if (foreCap != null) capPoke = foreCap.GetComponent<PokeToggle>();
+        }
+
+        void Update()
+        {
+            // A ball tube that was pushed against the closed cap counts once the cap has swung open.
+            if (pendingFore == null) return;
+            if (Time.time > pendingForeUntil) { pendingFore = null; return; }
+            if (!CapOpen) return;
+            var c = pendingFore;
+            pendingFore = null;
+            LoadBalls(c);
         }
 
         void Start() { rm = ResourceManager.Find(); }
@@ -257,6 +281,7 @@ namespace Venatio
             if (c == null) return;
             seated = c;
             c.SeatedIn = this;
+            if (!LidOpen && chargerOpensCaps && lidPoke != null) lidPoke.SetOpen(true);
             if (LidOpen) Feedback.PlayIf(fxChargerSeated);
         }
 
@@ -287,7 +312,21 @@ namespace Venatio
         void OnForeEntered(GameObject tube)
         {
             var c = tube.GetComponentInParent<Charger>();
-            if (c == null || !CapOpen || !c.HasAny() || !c.HasBalls) return;
+            if (c == null || !c.HasAny() || !c.HasBalls) return;
+            if (!CapOpen)
+            {
+                if (!chargerOpensCaps || capPoke == null) return;
+                capPoke.SetOpen(true);
+                pendingFore = c;
+                pendingForeUntil = Time.time + capGrace;
+                return;
+            }
+            LoadBalls(c);
+        }
+
+        void LoadBalls(Charger c)
+        {
+            if (c == null || !c.HasAny() || !c.HasBalls) return;
             if (rm != null && rm.IsFull(Res.LoadedRounds)) { Feedback.PlayIf(errMagazineFull); return; }
             if (powderIn && reloadCharger != null && reloadCharger != c) { Feedback.PlayIf(errWrongCharger); return; }
             if (ballsIn) return;
@@ -310,6 +349,11 @@ namespace Venatio
                 reloadCharger = null;
                 if (c == seated) { seated = null; c.SeatedIn = null; }
                 if (c.physical) c.UseUp(); else c.Refresh();
+                if (closeCapsAfterReload)
+                {
+                    if (lidPoke != null) lidPoke.SetOpen(false);
+                    if (capPoke != null) capPoke.SetOpen(false);
+                }
                 onReloaded.Invoke();
             }
             else if (recipe != null && recipe.LastFailWasFull)

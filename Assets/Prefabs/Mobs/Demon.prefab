@@ -1231,7 +1231,6 @@ GameObject:
   - component: {fileID: 5741291120800715740}
   - component: {fileID: -11516908569037852}
   - component: {fileID: 4023062894899809746}
-  - component: {fileID: 2055462695178461672}
   - component: {fileID: -2782053212274751805}
   m_Layer: 0
   m_Name: Demon
@@ -1391,20 +1390,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.MonsterKind
   kind: 3
---- !u!114 &2055462695178461672
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1859947950888836114}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea8f405707290d54faacca5ea84e2d6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MobHittable
-  damageScale: 10
-  fxHurt: {fileID: 0}
 --- !u!23 &-2782053212274751805
 MeshRenderer:
   m_ObjectHideFlags: 0

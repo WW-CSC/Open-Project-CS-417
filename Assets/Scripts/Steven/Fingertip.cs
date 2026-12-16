@@ -23,6 +23,19 @@ namespace Venatio
         Rigidbody rb;
         Collider[] cols;
 
+        static Fingertip active;
+
+        /// <summary>A short haptic tick on the fingertip's hand (the lock's parts call this when worked).</summary>
+        public static void Pulse(float amplitude, float duration)
+        {
+            if (active == null || amplitude <= 0f || duration <= 0f || active.sameHandInteractors == null) return;
+            foreach (var it in active.sameHandInteractors)
+                if (it is XRBaseInputInteractor input) { input.SendHapticImpulse(amplitude, duration); return; }
+        }
+
+        void OnEnable() { active = this; }
+        void OnDisable() { if (active == this) active = null; }
+
         void Awake()
         {
             rb = GetComponent<Rigidbody>();

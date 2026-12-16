@@ -2743,7 +2743,6 @@ GameObject:
   - component: {fileID: 6360763437996127964}
   - component: {fileID: 4624963811420699454}
   - component: {fileID: -5847756246559325700}
-  - component: {fileID: -904436662474789496}
   - component: {fileID: -3579997334660379110}
   m_Layer: 0
   m_Name: Zombie
@@ -2937,20 +2936,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.MonsterKind
   kind: 1
---- !u!114 &-904436662474789496
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6300225710980952210}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea8f405707290d54faacca5ea84e2d6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MobHittable
-  damageScale: 10
-  fxHurt: {fileID: 0}
 --- !u!54 &-3579997334660379110
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -1708,7 +1708,6 @@ GameObject:
   - component: {fileID: 8708718650991755772}
   - component: {fileID: 4214087065052975462}
   - component: {fileID: -8983321672524633635}
-  - component: {fileID: 8905719744790259844}
   - component: {fileID: 4062653178471148216}
   m_Layer: 0
   m_Name: Necromancer 1
@@ -1851,20 +1850,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Venatio.MonsterKind
   kind: 2
---- !u!114 &8905719744790259844
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 669113501039889561}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea8f405707290d54faacca5ea84e2d6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Venatio.MobHittable
-  damageScale: 10
-  fxHurt: {fileID: 0}
 --- !u!23 &4062653178471148216
 MeshRenderer:
   m_ObjectHideFlags: 0
